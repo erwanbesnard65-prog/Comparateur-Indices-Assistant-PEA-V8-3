@@ -541,59 +541,17 @@
                             </div>
                         </div>
 
-                        <!-- Bouton de mise à jour automatique des parts et du PRU -->
-                        <button id="applyDcaOrderBtn" type="button" class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-sm transition active:scale-95">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                            <span>Appliquer cet achat au portefeuille (MàJ Parts &amp; PRU)</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- ONGLET B : RÉÉQUILIBRAGE DU PORTEFEUILLE EXISTANT -->
-                <div id="peaTabRebalance" class="hidden space-y-4">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-                        <div class="text-xs text-slate-600 dark:text-slate-300">
-                            <span class="font-semibold text-slate-900 dark:text-white">Mode de rééquilibrage :</span>
-                            Allouez uniquement votre nouvel apport aux lignes en retard, ou effectuez un arbitrage complet (achats + ventes).
-                        </div>
-                        <div class="inline-flex p-1 rounded-xl bg-slate-200/80 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 shrink-0">
-                            <button type="button" data-reb-mode="buyOnly" class="reb-mode-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm transition">
-                                Achat seul (sans vendre)
+                        <!-- Boutons de mise à jour automatique et d'annulation (Undo) -->
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button id="applyDcaOrderBtn" type="button" class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-sm transition active:scale-95">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                <span>Appliquer cet achat au portefeuille (MàJ Parts &amp; PRU)</span>
                             </button>
-                            <button type="button" data-reb-mode="full" class="reb-mode-btn px-3 py-1.5 text-xs font-medium rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
-                                Arbitrage complet (±)
+
+                            <button id="undoDcaOrderBtn" type="button" disabled title="Aucune mise à jour récente à annuler" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-slate-200/70 dark:bg-slate-900 text-slate-400 dark:text-slate-500 cursor-not-allowed transition">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 7v6h6"></path><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path></svg>
+                                <span id="undoDcaBtnLabel">Annuler la dernière MàJ</span>
                             </button>
-                        </div>
-                    </div>
-
-                    <div id="rebalanceEmptyAlert" class="hidden p-4 rounded-xl border border-amber-500/30 bg-amber-500/10 text-xs text-amber-700 dark:text-amber-300">
-                        Renseignez votre nombre de parts détenues dans le tableau ci-dessus (et/ou un montant à investir) pour calculer les ordres de rééquilibrage.
-                    </div>
-
-                    <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
-                        <table class="w-full text-left border-collapse text-xs">
-                            <thead>
-                                <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/70 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                                    <th class="py-2.5 px-3">ETF PEA</th>
-                                    <th class="py-2.5 px-3 text-right">Actuel vs Cible</th>
-                                    <th class="py-2.5 px-3 text-right">Écart (€)</th>
-                                    <th class="py-2.5 px-3 text-center">Ordre Recommandé</th>
-                                    <th class="py-2.5 px-3 text-right">Montant Ordre (€)</th>
-                                    <th class="py-2.5 px-3 text-right">Poids Après</th>
-                                </tr>
-                            </thead>
-                            <tbody id="rebalanceResultsBody" class="divide-y divide-slate-200 dark:divide-slate-800/80"></tbody>
-                        </table>
-                    </div>
-
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">
-                        <div>
-                            <span class="text-slate-500 dark:text-slate-400">Valorisation projetée après opération :</span>
-                            <span id="rebProjectedTotalDisplay" class="font-mono font-bold text-slate-900 dark:text-white ml-1">0,00 €</span>
-                        </div>
-                        <div>
-                            <span class="text-slate-500 dark:text-slate-400">Solde espèces résiduel :</span>
-                            <span id="rebCashResidualDisplay" class="font-mono font-bold text-sky-600 dark:text-sky-400 ml-1">0,00 €</span>
                         </div>
                     </div>
                 </div>
@@ -731,6 +689,7 @@
         // 1. CONFIGURATION DES 5 INDICES, ETF PEA & LIEN GOOGLE SHEETS PAR DÉFAUT
         // =========================================================================
         const STORAGE_KEY_USER_PREFS = 'pea_user_portfolio_prefs_v5';
+        const STORAGE_KEY_UNDO_SNAPSHOT = 'pea_portfolio_undo_snapshot';
         const DEFAULT_GOOGLE_SHEET_CSV = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRH6kUEZTU4nYbzsQ6uVZaxlFqGqkW2e6N8mkyh1JkHeLrMg5l2b7rzqviMyP6uto54AxmkGDrE5UsD/pub?gid=0&single=true&output=csv';
 
         const INDICES_CONFIG = [
@@ -1041,46 +1000,47 @@
             } catch (_) {}
         }
 
-        function loadUserPrefs() {
+        function saveUndoSnapshot() {
             try {
-                const raw = localStorage.getItem(STORAGE_KEY_USER_PREFS);
-                if (!raw) return;
-                const parsed = JSON.parse(raw);
-                if (typeof parsed.googleSheetCsvUrl === 'string' && parsed.googleSheetCsvUrl.trim()) {
-                    state.googleSheetCsvUrl = parsed.googleSheetCsvUrl.trim();
-                }
-                if (parsed.allocations) Object.assign(state.allocations, parsed.allocations);
-                if (typeof parsed.activeModelName === 'string') state.activeModelName = parsed.activeModelName;
-                if (parsed.etfPrices) Object.assign(state.etfPrices, parsed.etfPrices);
-                if (parsed.heldShares) Object.assign(state.heldShares, parsed.heldShares);
-                if (parsed.pruPrices) Object.assign(state.pruPrices, parsed.pruPrices);
-                if (typeof parsed.investAmount === 'number') state.investAmount = parsed.investAmount;
-                if (typeof parsed.dipBuying === 'boolean') state.dipBuying = parsed.dipBuying;
-                if (typeof parsed.dipIntensity === 'number') state.dipIntensity = parsed.dipIntensity;
-                if (typeof parsed.riskFreeRate === 'number') state.riskFreeRate = parsed.riskFreeRate;
+                const now = new Date();
+                const timeStr = now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                const snapshot = {
+                    timestamp: now.toISOString(),
+                    timeLabel: timeStr,
+                    heldShares: { ...state.heldShares },
+                    pruPrices: { ...state.pruPrices }
+                };
+                localStorage.setItem(STORAGE_KEY_UNDO_SNAPSHOT, JSON.stringify(snapshot));
             } catch (_) {}
+            updateUndoButtonState();
         }
 
-        // =========================================================================
-        // 4. SYNCHRONISATION TEMPS RÉEL : GOOGLE SHEETS CSV + RELAIS YAHOO FINANCE
-        // =========================================================================
-        const CORS_PROXIES = [
-            (url) => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
-            (url) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`,
-            (url) => `https://corsproxy.io/?${encodeURIComponent(url)}`
-        ];
-
-        async function fetchWithTimeout(url, timeoutMs = 5000) {
-            const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), timeoutMs);
+        function getUndoSnapshot() {
             try {
-                const res = await fetch(url, { signal: controller.signal, cache: 'no-store' });
-                clearTimeout(timer);
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                return res;
-            } catch (err) {
-                clearTimeout(timer);
-                throw err;
+                const raw = localStorage.getItem(STORAGE_KEY_UNDO_SNAPSHOT);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (parsed && parsed.heldShares && parsed.pruPrices) return parsed;
+            } catch (_) {}
+            return null;
+        }
+
+        function updateUndoButtonState() {
+            const btn = document.getElementById('undoDcaOrderBtn');
+            const label = document.getElementById('undoDcaBtnLabel');
+            if (!btn || !label) return;
+
+            const snapshot = getUndoSnapshot();
+            if (snapshot) {
+                btn.disabled = false;
+                btn.title = `Restaurer les parts et PRU d'avant la mise à jour de ${snapshot.timeLabel}`;
+                btn.className = 'inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-amber-500/40 bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 shadow-sm transition active:scale-95 cursor-pointer';
+                label.textContent = `Annuler la dernière MàJ (${snapshot.timeLabel})`;
+            } else {
+                btn.disabled = true;
+                btn.title = 'Aucune mise à jour récente à annuler';
+                btn.className = 'inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-slate-200/70 dark:bg-slate-900 text-slate-400 dark:text-slate-500 cursor-not-allowed transition';
+                label.textContent = 'Annuler la dernière MàJ';
             }
         }
 
@@ -2689,6 +2649,10 @@
                     showToast('Aucune part entière à appliquer pour ce montant.', false);
                     return;
                 }
+
+                // Sauvegarde automatique de l'état précédent avant toute modification
+                saveUndoSnapshot();
+
                 let addedCount = 0;
                 INDICES_CONFIG.forEach(cfg => {
                     const bought = state.lastDcaResult.results[cfg.id];
@@ -2703,6 +2667,38 @@
                         addedCount += bought.shares;
                     }
                 });
+
+                saveUserPrefs();
+                updateAll();
+                showToast(`Portefeuille mis à jour : +${addedCount} part(s) ajoutée(s) et PRU recalculés ! (Bouton Annuler disponible)`, true);
+            });
+
+            // Annuler la dernière mise à jour (restauration de l'instantané Parts & PRU)
+            document.getElementById('undoDcaOrderBtn').addEventListener('click', () => {
+                const snapshot = getUndoSnapshot();
+                if (!snapshot) {
+                    showToast('Aucune mise à jour précédente à annuler.', false);
+                    return;
+                }
+
+                INDICES_CONFIG.forEach(cfg => {
+                    if (snapshot.heldShares[cfg.id] !== undefined) {
+                        state.heldShares[cfg.id] = Number(snapshot.heldShares[cfg.id]) || 0;
+                    }
+                    if (snapshot.pruPrices[cfg.id] !== undefined) {
+                        state.pruPrices[cfg.id] = Number(snapshot.pruPrices[cfg.id]) || 0;
+                    }
+                });
+
+                try {
+                    localStorage.removeItem(STORAGE_KEY_UNDO_SNAPSHOT);
+                } catch (_) {}
+
+                saveUserPrefs();
+                updateUndoButtonState();
+                updateAll();
+                showToast(`Mise à jour annulée : vos anciennes quantités de parts et vos PRU (${snapshot.timeLabel}) ont été restaurés.`, true);
+            });
 
                 saveUserPrefs();
                 updateAll();
@@ -2744,6 +2740,7 @@
         window.addEventListener('DOMContentLoaded', () => {
             loadUserPrefs();
             initEvents();
+            updateUndoButtonState();
             updateAll();
             syncMarketData(false);
         });
