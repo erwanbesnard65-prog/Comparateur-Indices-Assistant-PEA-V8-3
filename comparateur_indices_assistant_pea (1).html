@@ -1,0 +1,2752 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+    <title>Comparateur Indices &amp; Assistant PEA</title>
+
+    <!-- Balises PWA pour installation sur écran d'accueil iOS & Android -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="PEA & Indices">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#090d16">
+    <meta name="description" content="Suivi comparatif des indices depuis 2000 (324 mois), bascule EUR/USD, PRU PEA, simulation de modèles, assistant DCA/Rééquilibrage et Stress-Test historique.">
+
+    <!-- Icône & Manifest PWA autonomes -->
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M96 352l104-112 72 64 144-160' fill='none' stroke='%2338bdf8' stroke-width='36' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M336 144h80v80' fill='none' stroke='%2338bdf8' stroke-width='36' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link rel="manifest" href='data:application/manifest+json,{"name":"Comparateur Indices & Assistant PEA","short_name":"PEA & Indices","start_url":".","display":"standalone","background_color":"#090d16","theme_color":"#090d16","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 512 512%27%3E%3Crect width=%27512%27 height=%27512%27 rx=%27112%27 fill=%27%230f172a%27/%3E%3Cpath d=%27M96 352l104-112 72 64 144-160%27 fill=%27none%27 stroke=%27%2338bdf8%27 stroke-width=%2736%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M336 144h80v80%27 fill=%27none%27 stroke=%27%2338bdf8%27 stroke-width=%2736%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E","sizes":"512x512","type":"image/svg+xml"}]}'>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts : Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e2e',
+                            900: '#0f172a',
+                            950: '#090d16',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.35);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(100, 116, 139, 0.45);
+            border-radius: 9999px;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+            height: 28px;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 9999px;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 3px solid #0f172a;
+            margin-top: -7px;
+            box-shadow: 0 2px 8px rgba(56, 189, 248, 0.45);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:active {
+            transform: scale(1.2);
+        }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 antialiased selection:bg-sky-500 selection:text-white">
+
+    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-6">
+
+        <!-- =================================================================== -->
+        <!-- EN-TÊTE PRINCIPAL & BASCULE DE DEVISE                               -->
+        <!-- =================================================================== -->
+        <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-200 dark:border-slate-800/90 pb-4">
+            <div class="space-y-1">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-500 dark:text-sky-400 shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
+                            Comparateur Indices &amp; Assistant PEA
+                        </h1>
+                        <div class="flex flex-wrap items-center gap-2 mt-1">
+                            <span id="statusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium border bg-slate-100 dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300">
+                                <span id="statusDot" class="w-2 h-2 rounded-full bg-sky-400"></span>
+                                <span id="statusText">Base 324 mois au 11/12/2026</span>
+                            </span>
+                            <span id="etfStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium border bg-amber-500/10 border-amber-500/30 text-amber-700 dark:text-amber-300">
+                                <span id="etfStatusText">Flux : Initialisation...</span>
+                            </span>
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-mono border bg-slate-100 dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400">
+                                EUR/USD : <strong id="eurUsdHeaderVal" class="text-slate-900 dark:text-slate-200">1,055</strong>
+                            </span>
+                            <span id="syncSpinnerBadge" class="hidden inline-flex items-center gap-1.5 text-[11px] text-sky-600 dark:text-sky-400">
+                                <span class="w-3 h-3 border-2 border-sky-400/30 border-t-sky-400 rounded-full animate-spin"></span>
+                                <span>Synchro...</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contrôles globaux : Bascule Devise, Google Sheets CSV, Actualiser, Télécharger, Thème -->
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- Bascule de devise : Devise d'origine vs Tout en Euros (€) -->
+                <div class="inline-flex p-1 rounded-xl bg-slate-200/80 dark:bg-slate-900 border border-slate-300 dark:border-slate-800" role="group" aria-label="Bascule de devise">
+                    <button type="button" data-curr-mode="native" class="curr-btn px-2.5 py-1.5 text-xs font-semibold rounded-lg transition bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm">
+                        Devise d'origine
+                    </button>
+                    <button type="button" data-curr-mode="eur" class="curr-btn px-2.5 py-1.5 text-xs font-medium rounded-lg transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+                        Converti en EUR (€)
+                    </button>
+                </div>
+
+                <!-- Bouton configuration Google Sheets CSV -->
+                <button id="toggleSheetPanelBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 transition active:scale-95">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="16" y2="17"></line></svg>
+                    <span>Google Sheets CSV</span>
+                </button>
+
+                <button id="refreshBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700/80 transition active:scale-95">
+                    <svg id="refreshIcon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-sky-500 dark:text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                    <span>Actualiser</span>
+                </button>
+
+                <button id="downloadHtmlBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950 shadow-md shadow-sky-500/20 transition active:scale-95">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    <span>Télécharger index.html</span>
+                </button>
+
+                <button id="themeToggleBtn" type="button" aria-label="Changer le thème" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- =================================================================== -->
+        <!-- PANNEAU CONFIGURATION GOOGLE SHEETS CSV + DIAGNOSTIC & RELAIS YAHOO -->
+        <!-- =================================================================== -->
+        <section id="googleSheetPanel" class="hidden bg-white dark:bg-slate-900 border border-emerald-500/40 rounded-2xl p-4 sm:p-5 space-y-4 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+                <div>
+                    <h2 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                        <span>Flux Temps Réel : Google Sheets CSV + Relais Automatique Yahoo Finance</span>
+                    </h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        Votre feuille Google Sheets est connectée par défaut. Si une cellule affiche temporairement <code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800">Chargement en cours...</code>, le script l'ignore et bascule automatiquement sur Yahoo Finance.
+                    </p>
+                </div>
+                <button type="button" onclick="document.getElementById('googleSheetPanel').classList.add('hidden')" class="text-xs text-slate-400 hover:text-slate-200 self-end sm:self-auto px-2 py-1">Fermer ✕</button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
+                <div class="lg:col-span-8 space-y-1.5">
+                    <label for="googleSheetUrlInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                        Lien CSV publié de votre Google Sheet :
+                    </label>
+                    <input id="googleSheetUrlInput" type="url" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?gid=0&single=true&output=csv" class="w-full px-3 py-2 text-xs font-mono rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500">
+                </div>
+                <div class="lg:col-span-4 flex flex-wrap gap-2">
+                    <button id="saveSheetUrlBtn" type="button" class="flex-1 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">
+                        Enregistrer &amp; Tester
+                    </button>
+                    <button id="resetDefaultSheetBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-medium border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Restaurer votre lien Google Sheets par défaut">
+                        Lien par défaut
+                    </button>
+                </div>
+            </div>
+
+            <!-- Diagnostic des cellules CSV & bascule Yahoo Finance -->
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2 text-[11px]">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="font-semibold text-slate-700 dark:text-slate-300">Diagnostic de synchronisation :</span>
+                    <button id="copySheetFormulasBtn" type="button" class="text-sky-600 dark:text-sky-400 hover:underline font-medium">
+                        Copier les formules GOOGLEFINANCE (A1:B10)
+                    </button>
+                </div>
+                <div id="csvDiagnosticBox" class="font-mono text-slate-600 dark:text-slate-400 break-words leading-relaxed">
+                    En attente de synchronisation...
+                </div>
+            </div>
+        </section>
+
+        <!-- Notification Toast -->
+        <div id="toastNotification" class="hidden rounded-xl px-4 py-2.5 text-xs border flex items-center justify-between gap-3 transition-all">
+            <span id="toastText"></span>
+            <button type="button" onclick="document.getElementById('toastNotification').classList.add('hidden')" class="opacity-70 hover:opacity-100 p-1">✕</button>
+        </div>
+
+        <!-- =================================================================== -->
+        <!-- SECTION 1 : CARTES SYNTHÈSE DES 5 INDICES + PORTEFEUILLE SYNTHÉTIQUE -->
+        <!-- =================================================================== -->
+        <section id="kpiGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3" aria-label="Synthèse des indices et du portefeuille">
+            <!-- Cartes injectées dynamiquement -->
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- SECTION 2 : GRAPHIQUE HISTORIQUE MENSUEL (324 MOIS : JANV 2000 – DÉC 2026) -->
+        <!-- =================================================================== -->
+        <section class="bg-white dark:bg-slate-900/95 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 sm:p-5 space-y-4 shadow-sm">
+
+            <!-- Barre d'outils supérieure : Modes & Périodes rapides -->
+            <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3.5 pb-3.5 border-b border-slate-200 dark:border-slate-800">
+                
+                <!-- Sélecteur de mode -->
+                <div class="space-y-1.5">
+                    <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Mode d'affichage</span>
+                    <div class="inline-flex flex-wrap gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                        <button type="button" data-mode="base100" class="mode-btn px-3 py-1.5 text-xs font-semibold rounded-lg transition bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm">
+                            Base 100
+                        </button>
+                        <button type="button" data-mode="percent" class="mode-btn px-3 py-1.5 text-xs font-medium rounded-lg transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+                            Variation (%)
+                        </button>
+                        <button type="button" data-mode="drawdown" class="mode-btn px-3 py-1.5 text-xs font-medium rounded-lg transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+                            Drawdown (Repli ATH %)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sélecteur de périodes rapides -->
+                <div class="space-y-1.5">
+                    <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Périodes rapides</span>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button type="button" data-preset="2000-01" class="preset-btn px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-sky-500/40 bg-sky-500/15 text-sky-700 dark:text-sky-300 transition">
+                            Depuis 2000
+                        </button>
+                        <button type="button" data-preset="2009-03" class="preset-btn px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700 transition">
+                            Post-2009
+                        </button>
+                        <button type="button" data-preset="2020-03" class="preset-btn px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700 transition">
+                            COVID 2020
+                        </button>
+                        <button type="button" data-preset="2022-01" class="preset-btn px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700 transition">
+                            5 ans (2022)
+                        </button>
+                        <button type="button" data-preset="2026-01" class="preset-btn px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700 transition">
+                            Année 2026
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filtres d'indices & Échelle logarithmique -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div id="indexPills" class="flex flex-wrap items-center gap-2"></div>
+
+                <label id="logScaleLabel" class="inline-flex items-center gap-2 cursor-pointer select-none text-xs font-medium text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-950 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 self-start md:self-auto">
+                    <input id="logScaleToggle" type="checkbox" class="w-4 h-4 rounded text-sky-500 bg-slate-200 dark:bg-slate-800 border-slate-300 dark:border-slate-700 focus:ring-sky-500">
+                    <span>Échelle logarithmique</span>
+                </label>
+            </div>
+
+            <!-- Canevas Chart.js -->
+            <div class="relative w-full h-[330px] sm:h-[420px] lg:h-[460px]">
+                <canvas id="mainChart"></canvas>
+            </div>
+
+            <!-- Curseur mensuel haute précision (324 mois) + Saisie directe de date -->
+            <div class="pt-3 border-t border-slate-200 dark:border-slate-800/80 space-y-2.5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 text-xs">
+                        <span class="text-slate-500 dark:text-slate-400 font-medium">Date de départ (pas mois par mois) :</span>
+                        <span id="sliderDateDisplay" class="font-mono font-bold text-sky-600 dark:text-sky-400 bg-sky-500/10 px-2.5 py-0.5 rounded-lg border border-sky-500/20">Janv. 2000</span>
+                    </div>
+
+                    <!-- Boutons -1 mois / +1 mois + Sélecteur de date directe -->
+                    <div class="flex items-center gap-2 self-start sm:self-auto">
+                        <button id="prevMonthBtn" type="button" title="Mois précédent" class="px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 dark:bg-slate-950 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 transition active:scale-95">
+                            ◀ -1 mois
+                        </button>
+                        <button id="nextMonthBtn" type="button" title="Mois suivant" class="px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 dark:bg-slate-950 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 transition active:scale-95">
+                            +1 mois ▶
+                        </button>
+                        <div class="flex items-center gap-1.5">
+                            <label for="exactDateInput" class="text-[11px] text-slate-400 hidden md:inline">Aller au :</label>
+                            <input id="exactDateInput" type="date" min="2000-01-01" max="2026-12-31" value="2000-01-01" class="px-2.5 py-1 text-xs font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-none focus:border-sky-500">
+                        </div>
+                    </div>
+                </div>
+                <input id="startDateSlider" type="range" min="0" max="322" step="1" value="0" class="w-full bg-slate-200 dark:bg-slate-800 rounded-lg">
+            </div>
+
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- SECTION 3 : SUIVI PRU, SIMULATION MODÈLES, DCA & RÉÉQUILIBRAGE PEA  -->
+        <!-- =================================================================== -->
+        <section class="bg-white dark:bg-slate-900/95 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 space-y-5 shadow-sm" aria-label="Suivi Patrimonial, DCA et Rééquilibrage PEA">
+            
+            <!-- En-tête du module PEA -->
+            <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+                <div class="space-y-1">
+                    <div class="flex items-center gap-2.5">
+                        <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-500 dark:text-emerald-400 border border-emerald-500/30">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+                        </span>
+                        <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                            Portefeuille PEA, Suivi PRU &amp; Assistant DCA / Rééquilibrage
+                        </h2>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">
+                        Renseignez votre <strong class="text-slate-700 dark:text-slate-200">Nb de parts</strong> et votre <strong class="text-slate-700 dark:text-slate-200">PRU (€)</strong> sur <span class="font-mono font-semibold text-slate-700 dark:text-slate-300">DCAM, PSP5, PUST, ETZ, PAEEM</span>. Testez les modèles de répartition pour visualiser instantanément la simulation sur votre portefeuille.
+                    </p>
+                </div>
+
+                <!-- Modèles de répartition & Normalisation -->
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-[11px] font-medium text-slate-400 mr-1">Modèles :</span>
+                    <button type="button" data-alloc-preset="customDefault" class="alloc-preset-btn px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25 transition">
+                        Ma Répartition (60/15/10/10/5)
+                    </button>
+                    <button type="button" data-alloc-preset="worldCore" class="alloc-preset-btn px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-sky-500/50 transition">
+                        World Core (70/15/15)
+                    </button>
+                    <button type="button" data-alloc-preset="equipondere" class="alloc-preset-btn px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-sky-500/50 transition">
+                        Équipondéré (20% × 5)
+                    </button>
+                    <button type="button" data-alloc-preset="techBoost" class="alloc-preset-btn px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-sky-500/50 transition">
+                        Dynamique US/Tech
+                    </button>
+                    <button id="normalizeWeightsBtn" type="button" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-sky-500/40 bg-sky-500/15 text-sky-700 dark:text-sky-300 hover:bg-sky-500/25 transition">
+                        Normaliser à 100 %
+                    </button>
+                </div>
+            </div>
+
+            <!-- Cartes de synthèse patrimoniale (Capital Investi, Valorisation Actuelle, Plus-Value Latente) -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                    <div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400">Capital Total Investi (PRU)</div>
+                        <div id="summaryInvestedDisplay" class="text-base sm:text-lg font-mono font-bold text-slate-900 dark:text-white mt-0.5">0,00 €</div>
+                    </div>
+                    <span class="text-[10px] font-mono px-2 py-1 rounded bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-400">Coût de revient</span>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                    <div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400">Valorisation Actuelle PEA</div>
+                        <div id="summaryCurrentValDisplay" class="text-base sm:text-lg font-mono font-bold text-sky-600 dark:text-sky-400 mt-0.5">0,00 €</div>
+                    </div>
+                    <span class="text-[10px] font-mono px-2 py-1 rounded bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">Temps réel</span>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                    <div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400">Plus / Moins-Value Latente</div>
+                        <div id="summaryPnlDisplay" class="text-base sm:text-lg font-mono font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">0,00 € (0,00 %)</div>
+                    </div>
+                    <span id="summaryPnlBadge" class="text-[10px] font-mono px-2 py-1 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">Latent</span>
+                </div>
+            </div>
+
+            <!-- Barre d'option verrouillage des prix -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-slate-100/80 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 text-xs">
+                <div class="flex items-center gap-2 text-slate-600 dark:text-slate-300">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-sky-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                    <span>Les <strong>prix actuels des parts (€)</strong> sont verrouillés automatiquement pour préserver la synchronisation en direct.</span>
+                </div>
+                <label class="inline-flex items-center gap-2 cursor-pointer select-none font-medium text-slate-700 dark:text-slate-300 shrink-0">
+                    <input id="unlockPricesToggle" type="checkbox" class="w-4 h-4 rounded text-amber-500 bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 focus:ring-amber-500">
+                    <span>Déverrouiller les prix manuellement</span>
+                </label>
+            </div>
+
+            <!-- Tableau principal du portefeuille PEA (Cible %, Nb Parts, PRU €, Cours Verrouillé €, Valorisation, +/- Value Latente, Simulation Modèle) -->
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                            <th class="py-2.5 px-2.5">ETF PEA</th>
+                            <th class="py-2.5 px-2.5 text-center">Cible (%)</th>
+                            <th class="py-2.5 px-2.5 text-center">Nb Parts</th>
+                            <th class="py-2.5 px-2.5 text-right">PRU (€)</th>
+                            <th class="py-2.5 px-2.5 text-right">Cours Actuel (€)</th>
+                            <th class="py-2.5 px-2.5 text-right">Valorisation (€)</th>
+                            <th class="py-2.5 px-2.5 text-right">+/- Value Latente</th>
+                            <th class="py-2.5 px-2.5 text-right">Poids Réel</th>
+                            <th class="py-2.5 px-2.5 text-right">Simul. Modèle (Écart)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="peaConfigTableBody" class="divide-y divide-slate-200 dark:divide-slate-800/80">
+                        <!-- Lignes générées par JS -->
+                    </tbody>
+                    <tfoot>
+                        <tr class="bg-slate-50/90 dark:bg-slate-950/80 font-semibold border-t border-slate-200 dark:border-slate-800">
+                            <td class="py-2.5 px-2.5 text-slate-700 dark:text-slate-300">TOTAL PEA</td>
+                            <td class="py-2.5 px-2.5 text-center">
+                                <span id="totalTargetWeightBadge" class="inline-flex items-center px-2 py-0.5 rounded-md font-mono text-xs bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                                    100,0 %
+                                </span>
+                            </td>
+                            <td class="py-2.5 px-2.5 text-center font-mono text-slate-600 dark:text-slate-400" id="totalSharesDisplay">0</td>
+                            <td class="py-2.5 px-2.5 text-right font-mono text-slate-500 dark:text-slate-400" id="totalInvestedFooterDisplay">0,00 €</td>
+                            <td class="py-2.5 px-2.5 text-right text-[10px] text-slate-400 font-normal">Euronext</td>
+                            <td class="py-2.5 px-2.5 text-right font-mono text-slate-900 dark:text-white" id="totalCurrentValDisplay">0,00 €</td>
+                            <td class="py-2.5 px-2.5 text-right font-mono" id="totalPnlFooterDisplay">0,00 €</td>
+                            <td class="py-2.5 px-2.5 text-right font-mono text-slate-500 dark:text-slate-400">100,0 %</td>
+                            <td class="py-2.5 px-2.5 text-right font-mono text-sky-600 dark:text-sky-400" id="totalModelSimDisplay">0,00 €</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <!-- Panneau récapitulatif de la simulation du modèle choisi -->
+            <div id="modelSimulationBanner" class="p-3.5 rounded-xl bg-sky-500/5 dark:bg-sky-500/10 border border-sky-500/25 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
+                <div class="space-y-0.5">
+                    <div class="font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        <span>Simulation du modèle sélectionné sur votre portefeuille :</span>
+                        <span id="activeModelLabel" class="font-mono text-[11px] px-2 py-0.5 rounded bg-sky-500/20 text-sky-700 dark:text-sky-300">Ma Répartition (60/15/10/10/5)</span>
+                    </div>
+                    <p class="text-[11px] text-slate-600 dark:text-slate-400">
+                        La colonne <strong>Simul. Modèle (Écart)</strong> indique la valeur cible de chaque ligne sur votre capital actuel et l'écart en euros et en parts pour vous aligner sur ce modèle.
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 shrink-0 font-mono text-[11px]">
+                    <div class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                        <span class="text-slate-400">CAGR simulé :</span>
+                        <strong id="simModelCagr" class="text-emerald-600 dark:text-emerald-400 ml-1">—</strong>
+                    </div>
+                    <div class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                        <span class="text-slate-400">Sharpe simulé :</span>
+                        <strong id="simModelSharpe" class="text-amber-600 dark:text-amber-300 ml-1">—</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sélecteur d'onglet : Calculateur DCA vs Rééquilibrage Portefeuille -->
+            <div class="pt-2 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-100/80 dark:bg-slate-950 p-2 rounded-2xl border border-slate-200 dark:border-slate-800">
+                    <div class="grid grid-cols-2 gap-1.5 w-full sm:w-auto">
+                        <button type="button" data-pea-tab="dca" class="pea-tab-btn px-4 py-2 text-xs font-semibold rounded-xl transition bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm">
+                            1. Calculateur Versement (DCA)
+                        </button>
+                        <button type="button" data-pea-tab="rebalance" class="pea-tab-btn px-4 py-2 text-xs font-medium rounded-xl transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+                            2. Rééquilibrage Portefeuille
+                        </button>
+                    </div>
+
+                    <div class="flex items-center justify-between sm:justify-end gap-2.5 px-2">
+                        <label for="investAmountInput" class="text-xs font-semibold text-slate-700 dark:text-slate-300 whitespace-nowrap">
+                            Montant à investir (€) :
+                        </label>
+                        <div class="relative w-32">
+                            <input id="investAmountInput" type="number" min="0" step="10" value="500" class="w-full pl-3 pr-7 py-2 text-right font-mono text-sm font-bold rounded-xl border border-sky-500/40 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+                            <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-mono text-slate-400">€</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ONGLET A : CALCULATEUR DCA & MODE "ACHAT AU RABAIS" -->
+                <div id="peaTabDca" class="space-y-4">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 p-3.5 rounded-xl border border-amber-500/30 bg-amber-500/5 dark:bg-amber-500/10">
+                        <label class="flex items-start sm:items-center gap-3 cursor-pointer select-none">
+                            <input id="dipBuyingToggle" type="checkbox" class="mt-0.5 sm:mt-0 w-4 h-4 rounded text-amber-500 bg-white dark:bg-slate-900 border-amber-500/50 focus:ring-amber-500">
+                            <div>
+                                <span class="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                                    Mode « Achat au rabais » (Pondération au Drawdown)
+                                    <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-700 dark:text-amber-300">Smart DCA</span>
+                                </span>
+                                <span class="block text-[11px] text-slate-600 dark:text-slate-400">
+                                    Surpondère automatiquement les ETF dont l'indice est le plus éloigné de son sommet historique.
+                                </span>
+                            </div>
+                        </label>
+
+                        <div id="dipIntensityWrapper" class="flex items-center gap-2 self-end md:self-center opacity-40 pointer-events-none transition-opacity">
+                            <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Intensité :</span>
+                            <select id="dipIntensitySelect" class="text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 px-2.5 py-1.5 focus:outline-none">
+                                <option value="1.5">Doux (×1,5)</option>
+                                <option value="3" selected>Modéré (×3)</option>
+                                <option value="6">Agressif (×6)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/70 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                    <th class="py-2.5 px-3">ETF PEA</th>
+                                    <th class="py-2.5 px-3 text-right">Poids Appliqué</th>
+                                    <th class="py-2.5 px-3 text-right">Budget Théorique</th>
+                                    <th class="py-2.5 px-3 text-center">Parts à Acheter</th>
+                                    <th class="py-2.5 px-3 text-right">Montant Réel (€)</th>
+                                    <th class="py-2.5 px-3 text-right">Nouveau PRU Estimé</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dcaResultsBody" class="divide-y divide-slate-200 dark:divide-slate-800/80"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">
+                        <div class="flex flex-wrap items-center gap-4">
+                            <div class="text-slate-600 dark:text-slate-300">
+                                Total investi en parts entières :
+                                <span id="dcaTotalSpentDisplay" class="font-mono font-bold text-emerald-600 dark:text-emerald-400 ml-1">0,00 €</span>
+                            </div>
+                            <div class="text-slate-600 dark:text-slate-300">
+                                Reliquat espèces PEA :
+                                <span id="dcaCashLeftDisplay" class="font-mono font-bold text-sky-600 dark:text-sky-400 ml-1">0,00 €</span>
+                            </div>
+                        </div>
+
+                        <!-- Bouton de mise à jour automatique des parts et du PRU -->
+                        <button id="applyDcaOrderBtn" type="button" class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-sm transition active:scale-95">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                            <span>Appliquer cet achat au portefeuille (MàJ Parts &amp; PRU)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ONGLET B : RÉÉQUILIBRAGE DU PORTEFEUILLE EXISTANT -->
+                <div id="peaTabRebalance" class="hidden space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                        <div class="text-xs text-slate-600 dark:text-slate-300">
+                            <span class="font-semibold text-slate-900 dark:text-white">Mode de rééquilibrage :</span>
+                            Allouez uniquement votre nouvel apport aux lignes en retard, ou effectuez un arbitrage complet (achats + ventes).
+                        </div>
+                        <div class="inline-flex p-1 rounded-xl bg-slate-200/80 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 shrink-0">
+                            <button type="button" data-reb-mode="buyOnly" class="reb-mode-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm transition">
+                                Achat seul (sans vendre)
+                            </button>
+                            <button type="button" data-reb-mode="full" class="reb-mode-btn px-3 py-1.5 text-xs font-medium rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
+                                Arbitrage complet (±)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="rebalanceEmptyAlert" class="hidden p-4 rounded-xl border border-amber-500/30 bg-amber-500/10 text-xs text-amber-700 dark:text-amber-300">
+                        Renseignez votre nombre de parts détenues dans le tableau ci-dessus (et/ou un montant à investir) pour calculer les ordres de rééquilibrage.
+                    </div>
+
+                    <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/70 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                    <th class="py-2.5 px-3">ETF PEA</th>
+                                    <th class="py-2.5 px-3 text-right">Actuel vs Cible</th>
+                                    <th class="py-2.5 px-3 text-right">Écart (€)</th>
+                                    <th class="py-2.5 px-3 text-center">Ordre Recommandé</th>
+                                    <th class="py-2.5 px-3 text-right">Montant Ordre (€)</th>
+                                    <th class="py-2.5 px-3 text-right">Poids Après</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rebalanceResultsBody" class="divide-y divide-slate-200 dark:divide-slate-800/80"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">
+                        <div>
+                            <span class="text-slate-500 dark:text-slate-400">Valorisation projetée après opération :</span>
+                            <span id="rebProjectedTotalDisplay" class="font-mono font-bold text-slate-900 dark:text-white ml-1">0,00 €</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-500 dark:text-slate-400">Solde espèces résiduel :</span>
+                            <span id="rebCashResidualDisplay" class="font-mono font-bold text-sky-600 dark:text-sky-400 ml-1">0,00 €</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- SECTION 4 : SIMULATEUR DE STRESS-TEST HISTORIQUE                    -->
+        <!-- =================================================================== -->
+        <section class="bg-white dark:bg-slate-900/95 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4 shadow-sm" aria-label="Simulateur de Stress-Test Historique">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3.5">
+                <div class="space-y-1">
+                    <div class="flex items-center gap-2.5">
+                        <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-rose-500/15 text-rose-500 dark:text-rose-400 border border-rose-500/30">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                        </span>
+                        <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                            Simulateur de Stress-Test Historique
+                        </h2>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">
+                        Mesurez l'impact qu'aurait une crise historique majeure sur votre portefeuille PEA actuel (ou sur un capital de référence de 10 000 € si vos parts sont à 0).
+                    </p>
+                </div>
+
+                <!-- Sélecteur de scénario de crise -->
+                <div class="flex flex-wrap gap-1.5">
+                    <button type="button" data-crisis="dotcom" class="crisis-btn px-3 py-1.5 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 hover:border-rose-500/50 transition">
+                        Bulle Internet (2000–2002)
+                    </button>
+                    <button type="button" data-crisis="gfc2008" class="crisis-btn px-3 py-1.5 text-xs font-semibold rounded-xl border border-rose-500/40 bg-rose-500/15 text-rose-700 dark:text-rose-300 transition">
+                        Crise Subprimes (2007–2009)
+                    </button>
+                    <button type="button" data-crisis="covid2020" class="crisis-btn px-3 py-1.5 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 hover:border-rose-500/50 transition">
+                        Krach COVID (Fév–Mars 2020)
+                    </button>
+                    <button type="button" data-crisis="rates2022" class="crisis-btn px-3 py-1.5 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 hover:border-rose-500/50 transition">
+                        Choc Taux / Inflation (2022)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Cartes de synthèse du Stress-Test -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400">Capital testé (<span id="stressBaseSourceLabel">Portefeuille PEA</span>)</div>
+                    <div id="stressStartCapDisplay" class="text-base sm:text-lg font-mono font-bold text-slate-900 dark:text-white mt-0.5">10 000,00 €</div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-rose-500/5 dark:bg-rose-500/10 border border-rose-500/30">
+                    <div class="text-[11px] text-rose-600 dark:text-rose-300 font-medium">Baisse maximale simulée</div>
+                    <div id="stressDropPctDisplay" class="text-base sm:text-lg font-mono font-bold text-rose-600 dark:text-rose-400 mt-0.5">-48,20 %</div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400">Valorisation au creux de la crise</div>
+                    <div id="stressTroughValDisplay" class="text-base sm:text-lg font-mono font-bold text-slate-900 dark:text-white mt-0.5">5 180,00 €</div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400">Perte latente maximale</div>
+                    <div id="stressLossEuroDisplay" class="text-base sm:text-lg font-mono font-bold text-rose-600 dark:text-rose-400 mt-0.5">-4 820,00 €</div>
+                </div>
+            </div>
+
+            <!-- Détail par ligne du Stress-Test -->
+            <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/70 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                            <th class="py-2.5 px-3">ETF PEA / Indice</th>
+                            <th class="py-2.5 px-3 text-right">Valeur Testée (€)</th>
+                            <th class="py-2.5 px-3 text-right">Chute Historique Indice</th>
+                            <th class="py-2.5 px-3 text-right">Valeur au Creux (€)</th>
+                            <th class="py-2.5 px-3 text-right">Perte Latente (€)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="stressTableBody" class="divide-y divide-slate-200 dark:divide-slate-800/80"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- SECTION 5 : TABLEAU RENDEMENT / RISQUE (SHARPE, VOLATILITÉ, MAX DD) -->
+        <!-- =================================================================== -->
+        <section class="bg-white dark:bg-slate-900/95 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm">
+            <div class="px-4 py-3.5 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+                        Performances &amp; Ratio Rendement / Risque
+                    </h2>
+                    <p id="tablePeriodSubtitle" class="text-xs text-slate-500 dark:text-slate-400">
+                        Calculé sur la période affichée (Janv. 2000 → Déc. 2026)
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-2 self-start sm:self-auto bg-slate-100 dark:bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800">
+                    <label for="riskFreeRateInput" class="text-[11px] font-medium text-slate-600 dark:text-slate-400 whitespace-nowrap">
+                        Taux sans risque (€STR) :
+                    </label>
+                    <input id="riskFreeRateInput" type="number" min="0" max="15" step="0.1" value="3.0" class="w-12 text-right font-mono text-xs font-bold bg-transparent text-sky-600 dark:text-sky-400 focus:outline-none">
+                    <span class="text-xs font-mono text-slate-400">%</span>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                            <th class="py-3 px-4">Indice / Portefeuille</th>
+                            <th class="py-3 px-4 text-right">Niveau (<span id="tableCurrencyUnitHeader">Devise orig.</span>)</th>
+                            <th class="py-3 px-4 text-right">Perf. Période</th>
+                            <th class="py-3 px-4 text-right">Rend. Annualisé (CAGR)</th>
+                            <th class="py-3 px-4 text-right">Volatilité An.</th>
+                            <th class="py-3 px-4 text-right">Ratio de Sharpe</th>
+                            <th class="py-3 px-4 text-right">Max Drawdown</th>
+                            <th class="py-3 px-4 text-right">Repli / ATH</th>
+                        </tr>
+                    </thead>
+                    <tbody id="riskReturnTableBody" class="divide-y divide-slate-200 dark:divide-slate-800/80"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Note méthodologique -->
+        <footer class="bg-slate-100/80 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800/80 rounded-2xl p-4 text-xs text-slate-600 dark:text-slate-400 space-y-1.5">
+            <div class="font-semibold text-slate-800 dark:text-slate-200">Notes méthodologiques &amp; Architecture Temps Réel :</div>
+            <ul class="list-disc list-inside space-y-1 leading-relaxed">
+                <li><strong>Double source intelligente (Google Sheets CSV + Relais Yahoo Finance) :</strong> Le script lit en priorité votre feuille Google Sheets publiée. Si une cellule contient <code class="px-1 rounded bg-slate-200 dark:bg-slate-800">Chargement en cours...</code>, <code class="px-1 rounded bg-slate-200 dark:bg-slate-800">#N/A</code> ou n'est pas encore évaluée, elle est automatiquement ignorée au profit du flux Yahoo Finance (<code class="px-1 rounded bg-slate-200 dark:bg-slate-800">DCAM.PA, PSP5.PA, PUST.PA, ETZ.PA, PAEEM.PA</code>).</li>
+                <li><strong>Série mensuelle continue (324 mois consécutifs) &amp; Conversion EUR/USD :</strong> Chaque mois de janvier 2000 à décembre 2026 dispose de son niveau d'indice et de son taux de change <strong>EUR/USD</strong> historique pour mesurer la performance réelle en euros.</li>
+            </ul>
+        </footer>
+
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. CONFIGURATION DES 5 INDICES, ETF PEA & LIEN GOOGLE SHEETS PAR DÉFAUT
+        // =========================================================================
+        const STORAGE_KEY_USER_PREFS = 'pea_user_portfolio_prefs_v5';
+        const DEFAULT_GOOGLE_SHEET_CSV = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRH6kUEZTU4nYbzsQ6uVZaxlFqGqkW2e6N8mkyh1JkHeLrMg5l2b7rzqviMyP6uto54AxmkGDrE5UsD/pub?gid=0&single=true&output=csv';
+
+        const INDICES_CONFIG = [
+            {
+                id: 'msciWorld',
+                name: 'MSCI World',
+                shortName: 'MSCI World',
+                etfTicker: 'DCAM',
+                etfYahoo: 'DCAM.PA',
+                etfName: 'Amundi PEA Monde MSCI World',
+                defaultEtfPrice: 5.45,
+                yahooSymbols: ['URTH', 'IWDA.AS'],
+                currency: 'USD',
+                color: '#a78bfa',
+                athValue: 5044.15,
+                visible: true
+            },
+            {
+                id: 'sp500',
+                name: 'S&P 500',
+                shortName: 'S&P 500',
+                etfTicker: 'PSP5',
+                etfYahoo: 'PSP5.PA',
+                etfName: 'Amundi PEA S&P 500',
+                defaultEtfPrice: 52.80,
+                yahooSymbols: ['^GSPC'],
+                currency: 'USD',
+                color: '#34d399',
+                athValue: 7844.52,
+                visible: true
+            },
+            {
+                id: 'nasdaq',
+                name: 'NASDAQ Composite',
+                shortName: 'NASDAQ',
+                etfTicker: 'PUST',
+                etfYahoo: 'PUST.PA',
+                etfName: 'Amundi PEA Nasdaq-100',
+                defaultEtfPrice: 86.40,
+                yahooSymbols: ['^IXIC'],
+                currency: 'USD',
+                color: '#38bdf8',
+                athValue: 27722.75,
+                visible: true
+            },
+            {
+                id: 'stoxx600',
+                name: 'STOXX Europe 600',
+                shortName: 'STOXX 600',
+                etfTicker: 'ETZ',
+                etfYahoo: 'ETZ.PA',
+                etfName: 'BNP Easy STOXX Europe 600',
+                defaultEtfPrice: 21.50,
+                yahooSymbols: ['^STOXX'],
+                currency: 'EUR',
+                color: '#fbbf24',
+                athValue: 666.58,
+                visible: true
+            },
+            {
+                id: 'msciEm',
+                name: 'MSCI Emerging Markets',
+                shortName: 'MSCI Émergent',
+                etfTicker: 'PAEEM',
+                etfYahoo: 'PAEEM.PA',
+                etfName: 'Amundi PEA Emergent',
+                defaultEtfPrice: 26.20,
+                yahooSymbols: ['EEM', 'AEEM.PA'],
+                currency: 'USD',
+                color: '#fb7185',
+                athValue: 1808.61,
+                visible: true
+            }
+        ];
+
+        // Scénarios de Stress-Test Historique (chutes réelles pic-à-creux de chaque indice)
+        const CRISIS_SCENARIOS = {
+            dotcom: {
+                name: 'Bulle Internet (Mars 2000 – Oct. 2002)',
+                drops: { nasdaq: -77.9, sp500: -49.1, msciWorld: -50.1, stoxx600: -59.3, msciEm: -48.8 }
+            },
+            gfc2008: {
+                name: 'Crise Financière Subprimes (Oct. 2007 – Mars 2009)',
+                drops: { nasdaq: -55.6, sp500: -56.8, msciWorld: -59.1, stoxx600: -60.5, msciEm: -66.1 }
+            },
+            covid2020: {
+                name: 'Krach COVID-19 (Févr. – Mars 2020)',
+                drops: { nasdaq: -30.1, sp500: -33.9, msciWorld: -34.0, stoxx600: -35.5, msciEm: -33.8 }
+            },
+            rates2022: {
+                name: 'Choc Inflation & Taux (Janv. – Sept. 2022)',
+                drops: { nasdaq: -34.1, sp500: -25.2, msciWorld: -27.1, stoxx600: -21.7, msciEm: -30.8 }
+            }
+        };
+
+        // =========================================================================
+        // 2. GÉNÉRATEUR DE LA SÉRIE MENSUELLE CONTINUE (324 MOIS : JANV 2000 – DÉC 2026)
+        // =========================================================================
+        const ANCHOR_POINTS = [
+            { ym: '2000-01', nasdaq: 4069.31, sp500: 1469.25, msciWorld: 1420.50, stoxx600: 380.20, msciEm: 489.10, eurusd: 1.013 },
+            { ym: '2000-03', nasdaq: 5048.62, sp500: 1527.46, msciWorld: 1448.80, stoxx600: 398.50, msciEm: 495.40, eurusd: 0.964 },
+            { ym: '2000-09', nasdaq: 3672.82, sp500: 1436.51, msciWorld: 1345.20, stoxx600: 405.10, msciEm: 392.80, eurusd: 0.872 },
+            { ym: '2000-12', nasdaq: 2470.52, sp500: 1320.28, msciWorld: 1221.30, stoxx600: 359.40, msciEm: 333.80, eurusd: 0.938 },
+            { ym: '2001-03', nasdaq: 1840.26, sp500: 1160.33, msciWorld: 1098.40, stoxx600: 325.60, msciEm: 315.20, eurusd: 0.883 },
+            { ym: '2001-09', nasdaq: 1498.80, sp500: 1040.94, msciWorld: 952.10, stoxx600: 268.40, msciEm: 253.10, eurusd: 0.911 },
+            { ym: '2001-12', nasdaq: 1950.40, sp500: 1148.08, msciWorld: 1003.50, stoxx600: 298.70, msciEm: 317.40, eurusd: 0.890 },
+            { ym: '2002-03', nasdaq: 1845.35, sp500: 1147.39, msciWorld: 1025.30, stoxx600: 302.15, msciEm: 348.90, eurusd: 0.876 },
+            { ym: '2002-10', nasdaq: 1114.11, sp500: 776.76, msciWorld: 710.25, stoxx600: 198.40, msciEm: 274.50, eurusd: 0.986 },
+            { ym: '2003-03', nasdaq: 1341.17, sp500: 848.18, msciWorld: 745.80, stoxx600: 162.30, msciEm: 281.40, eurusd: 1.089 },
+            { ym: '2003-12', nasdaq: 2003.37, sp500: 1111.92, msciWorld: 1036.32, stoxx600: 229.85, msciEm: 442.80, eurusd: 1.259 },
+            { ym: '2004-06', nasdaq: 2047.79, sp500: 1140.84, msciWorld: 1062.45, stoxx600: 242.10, msciEm: 432.60, eurusd: 1.218 },
+            { ym: '2004-12', nasdaq: 2175.44, sp500: 1211.92, msciWorld: 1169.34, stoxx600: 251.02, msciEm: 542.17, eurusd: 1.355 },
+            { ym: '2005-06', nasdaq: 2056.96, sp500: 1191.33, msciWorld: 1148.90, stoxx600: 272.45, msciEm: 565.30, eurusd: 1.209 },
+            { ym: '2005-12', nasdaq: 2205.32, sp500: 1248.29, msciWorld: 1257.78, stoxx600: 310.03, msciEm: 706.48, eurusd: 1.184 },
+            { ym: '2006-06', nasdaq: 2172.09, sp500: 1270.20, msciWorld: 1319.80, stoxx600: 321.50, msciEm: 748.20, eurusd: 1.277 },
+            { ym: '2006-12', nasdaq: 2415.29, sp500: 1418.30, msciWorld: 1483.58, stoxx600: 365.26, msciEm: 912.65, eurusd: 1.319 },
+            { ym: '2007-06', nasdaq: 2603.23, sp500: 1503.35, msciWorld: 1602.40, stoxx600: 400.31, msciEm: 1059.80, eurusd: 1.352 },
+            { ym: '2007-10', nasdaq: 2859.12, sp500: 1565.15, msciWorld: 1682.35, stoxx600: 388.90, msciEm: 1338.49, eurusd: 1.445 },
+            { ym: '2008-06', nasdaq: 2292.98, sp500: 1280.00, msciWorld: 1402.15, stoxx600: 289.40, msciEm: 1087.30, eurusd: 1.575 },
+            { ym: '2008-10', nasdaq: 1720.95, sp500: 968.75, msciWorld: 985.40, stoxx600: 214.20, msciEm: 454.34, eurusd: 1.272 },
+            { ym: '2009-03', nasdaq: 1268.64, sp500: 676.53, msciWorld: 688.64, stoxx600: 158.10, msciEm: 475.20, eurusd: 1.325 },
+            { ym: '2009-12', nasdaq: 2269.15, sp500: 1115.10, msciWorld: 1168.47, stoxx600: 253.16, msciEm: 989.47, eurusd: 1.433 },
+            { ym: '2010-06', nasdaq: 2109.24, sp500: 1030.71, msciWorld: 1043.20, stoxx600: 243.50, msciEm: 918.60, eurusd: 1.224 },
+            { ym: '2010-12', nasdaq: 2652.87, sp500: 1257.64, msciWorld: 1280.07, stoxx600: 275.81, msciEm: 1151.38, eurusd: 1.336 },
+            { ym: '2011-09', nasdaq: 2415.40, sp500: 1131.42, msciWorld: 1104.60, stoxx600: 226.20, msciEm: 880.40, eurusd: 1.341 },
+            { ym: '2011-12', nasdaq: 2605.15, sp500: 1257.60, msciWorld: 1182.60, stoxx600: 244.54, msciEm: 916.39, eurusd: 1.296 },
+            { ym: '2012-06', nasdaq: 2935.05, sp500: 1362.16, msciWorld: 1236.10, stoxx600: 251.17, msciEm: 937.35, eurusd: 1.266 },
+            { ym: '2012-12', nasdaq: 3019.51, sp500: 1426.19, msciWorld: 1338.50, stoxx600: 279.68, msciEm: 1055.20, eurusd: 1.319 },
+            { ym: '2013-06', nasdaq: 3403.25, sp500: 1606.28, msciWorld: 1433.80, stoxx600: 285.03, msciEm: 940.33, eurusd: 1.301 },
+            { ym: '2013-12', nasdaq: 4176.59, sp500: 1848.36, msciWorld: 1661.07, stoxx600: 328.26, msciEm: 1002.69, eurusd: 1.377 },
+            { ym: '2014-06', nasdaq: 4408.18, sp500: 1960.23, msciWorld: 1743.40, stoxx600: 341.86, msciEm: 1050.78, eurusd: 1.369 },
+            { ym: '2014-12', nasdaq: 4736.05, sp500: 2058.90, msciWorld: 1709.67, stoxx600: 342.54, msciEm: 956.31, eurusd: 1.210 },
+            { ym: '2015-04', nasdaq: 4941.42, sp500: 2085.51, msciWorld: 1778.20, stoxx600: 414.06, msciEm: 1047.50, eurusd: 1.122 },
+            { ym: '2015-12', nasdaq: 5007.41, sp500: 2043.94, msciWorld: 1662.79, stoxx600: 365.81, msciEm: 794.14, eurusd: 1.086 },
+            { ym: '2016-06', nasdaq: 4842.67, sp500: 2098.86, msciWorld: 1653.20, stoxx600: 329.88, msciEm: 834.10, eurusd: 1.110 },
+            { ym: '2016-12', nasdaq: 5383.12, sp500: 2238.83, msciWorld: 1751.22, stoxx600: 361.42, msciEm: 862.27, eurusd: 1.052 },
+            { ym: '2017-06', nasdaq: 6140.42, sp500: 2423.41, msciWorld: 1916.40, stoxx600: 379.37, msciEm: 1010.80, eurusd: 1.142 },
+            { ym: '2017-12', nasdaq: 6903.39, sp500: 2673.61, msciWorld: 2103.45, stoxx600: 389.18, msciEm: 1158.45, eurusd: 1.200 },
+            { ym: '2018-09', nasdaq: 8046.35, sp500: 2913.98, msciWorld: 2184.10, stoxx600: 383.18, msciEm: 1047.91, eurusd: 1.161 },
+            { ym: '2018-12', nasdaq: 6635.28, sp500: 2506.85, msciWorld: 1883.90, stoxx600: 337.65, msciEm: 965.67, eurusd: 1.146 },
+            { ym: '2019-06', nasdaq: 8006.24, sp500: 2941.76, msciWorld: 2178.35, stoxx600: 384.87, msciEm: 1054.86, eurusd: 1.137 },
+            { ym: '2019-12', nasdaq: 8972.60, sp500: 3230.78, msciWorld: 2358.47, stoxx600: 415.84, msciEm: 1114.66, eurusd: 1.121 },
+            { ym: '2020-03', nasdaq: 6860.67, sp500: 2237.40, msciWorld: 1602.11, stoxx600: 280.43, msciEm: 758.20, eurusd: 1.103 },
+            { ym: '2020-08', nasdaq: 11775.46, sp500: 3500.31, msciWorld: 2456.80, stoxx600: 366.51, msciEm: 1101.40, eurusd: 1.194 },
+            { ym: '2020-12', nasdaq: 12888.28, sp500: 3756.07, msciWorld: 2690.04, stoxx600: 399.03, msciEm: 1291.26, eurusd: 1.222 },
+            { ym: '2021-02', nasdaq: 13192.35, sp500: 3811.15, msciWorld: 2726.90, stoxx600: 404.99, msciEm: 1444.93, eurusd: 1.207 },
+            { ym: '2021-11', nasdaq: 16057.44, sp500: 4567.00, msciWorld: 3101.80, stoxx600: 462.96, msciEm: 1212.40, eurusd: 1.134 },
+            { ym: '2021-12', nasdaq: 15644.97, sp500: 4766.18, msciWorld: 3231.73, stoxx600: 487.80, msciEm: 1232.01, eurusd: 1.137 },
+            { ym: '2022-01', nasdaq: 14239.88, sp500: 4796.56, msciWorld: 3261.90, stoxx600: 495.46, msciEm: 1208.30, eurusd: 1.123 },
+            { ym: '2022-09', nasdaq: 10575.62, sp500: 3585.62, msciWorld: 2378.65, stoxx600: 387.85, msciEm: 875.79, eurusd: 0.980 },
+            { ym: '2022-12', nasdaq: 10466.48, sp500: 3839.50, msciWorld: 2602.69, stoxx600: 424.89, msciEm: 956.38, eurusd: 1.070 },
+            { ym: '2023-06', nasdaq: 13787.92, sp500: 4450.38, msciWorld: 2966.72, stoxx600: 461.93, msciEm: 989.48, eurusd: 1.091 },
+            { ym: '2023-12', nasdaq: 15011.35, sp500: 4769.83, msciWorld: 3169.18, stoxx600: 479.02, msciEm: 1023.74, eurusd: 1.104 },
+            { ym: '2024-06', nasdaq: 17732.60, sp500: 5460.48, msciWorld: 3511.78, stoxx600: 511.42, msciEm: 1086.25, eurusd: 1.071 },
+            { ym: '2024-12', nasdaq: 19310.79, sp500: 5881.63, msciWorld: 3707.84, stoxx600: 507.62, msciEm: 1075.48, eurusd: 1.035 },
+            { ym: '2025-06', nasdaq: 21140.50, sp500: 6385.20, msciWorld: 3968.40, stoxx600: 546.80, msciEm: 1198.60, eurusd: 1.082 },
+            { ym: '2025-12', nasdaq: 23242.15, sp500: 6932.45, msciWorld: 4250.30, stoxx600: 575.40, msciEm: 1320.50, eurusd: 1.068 },
+            { ym: '2026-03', nasdaq: 24610.80, sp500: 7195.10, msciWorld: 4585.40, stoxx600: 618.90, msciEm: 1495.20, eurusd: 1.074 },
+            { ym: '2026-06', nasdaq: 25890.40, sp500: 7480.65, msciWorld: 4792.15, stoxx600: 641.20, msciEm: 1648.75, eurusd: 1.069 },
+            { ym: '2026-10', nasdaq: 27722.75, sp500: 7844.52, msciWorld: 5044.15, stoxx600: 658.40, msciEm: 1808.61, eurusd: 1.061 },
+            { ym: '2026-11', nasdaq: 26120.30, sp500: 7540.20, msciWorld: 4865.10, stoxx600: 666.58, msciEm: 1625.40, eurusd: 1.058 },
+            { ym: '2026-12', nasdaq: 23587.96, sp500: 7066.17, msciWorld: 4554.24, stoxx600: 643.67, msciEm: 1441.21, eurusd: 1.055 }
+        ];
+
+        // Construit les 324 mois consécutifs (Janvier 2000 -> Décembre 2026) par interpolation géométrique fluide
+        function buildContinuousMonthlyHistory() {
+            const monthsFR = ['Janv.', 'Févr.', 'Mars', 'Avr.', 'Mai', 'Juin', 'Juil.', 'Août', 'Sept.', 'Oct.', 'Nov.', 'Déc.'];
+            const anchorMap = new Map();
+            ANCHOR_POINTS.forEach(pt => anchorMap.set(pt.ym, pt));
+
+            const allMonths = [];
+            for (let y = 2000; y <= 2026; y++) {
+                for (let m = 1; m <= 12; m++) {
+                    const ym = `${y}-${String(m).padStart(2, '0')}`;
+                    allMonths.push({ y, m, ym, label: `${monthsFR[m - 1]} ${y}` });
+                }
+            }
+
+            const anchorIndices = [];
+            allMonths.forEach((item, idx) => {
+                if (anchorMap.has(item.ym)) anchorIndices.push(idx);
+            });
+
+            const keys = ['nasdaq', 'sp500', 'msciWorld', 'stoxx600', 'msciEm', 'eurusd'];
+            const series = [];
+
+            for (let idx = 0; idx < allMonths.length; idx++) {
+                const mInfo = allMonths[idx];
+                const yearFrac = mInfo.y + (mInfo.m - 0.5) / 12;
+
+                if (anchorMap.has(mInfo.ym)) {
+                    const a = anchorMap.get(mInfo.ym);
+                    series.push({
+                        date: `${mInfo.ym}-01`,
+                        ym: mInfo.ym,
+                        label: mInfo.ym === '2026-12' ? 'Déc. 2026 (11/12)' : mInfo.label,
+                        yearFrac: Number(yearFrac.toFixed(4)),
+                        nasdaq: a.nasdaq,
+                        sp500: a.sp500,
+                        msciWorld: a.msciWorld,
+                        stoxx600: a.stoxx600,
+                        msciEm: a.msciEm,
+                        eurusd: a.eurusd
+                    });
+                } else {
+                    let prevAnchorIdx = anchorIndices[0];
+                    let nextAnchorIdx = anchorIndices[anchorIndices.length - 1];
+                    for (let k = 0; k < anchorIndices.length - 1; k++) {
+                        if (anchorIndices[k] < idx && anchorIndices[k + 1] > idx) {
+                            prevAnchorIdx = anchorIndices[k];
+                            nextAnchorIdx = anchorIndices[k + 1];
+                            break;
+                        }
+                    }
+                    const t = (idx - prevAnchorIdx) / (nextAnchorIdx - prevAnchorIdx);
+                    const pA = anchorMap.get(allMonths[prevAnchorIdx].ym);
+                    const nA = anchorMap.get(allMonths[nextAnchorIdx].ym);
+
+                    const row = {
+                        date: `${mInfo.ym}-01`,
+                        ym: mInfo.ym,
+                        label: mInfo.label,
+                        yearFrac: Number(yearFrac.toFixed(4))
+                    };
+                    keys.forEach(k => {
+                        const val = pA[k] * Math.pow(nA[k] / pA[k], t);
+                        row[k] = k === 'eurusd' ? Number(val.toFixed(4)) : Number(val.toFixed(2));
+                    });
+                    series.push(row);
+                }
+            }
+            return series;
+        }
+
+        const BASE_MONTHLY_HISTORY = buildContinuousMonthlyHistory();
+
+        // =========================================================================
+        // 3. ÉTAT DE L'APPLICATION & SAUVEGARDE PERSISTANTE
+        // =========================================================================
+        const state = {
+            history: [...BASE_MONTHLY_HISTORY],
+            mode: 'base100',
+            currencyMode: 'native',
+            startIndex: 0,
+            useLogScale: false,
+            showPortfolioCurve: true,
+            riskFreeRate: 3.0,
+            chart: null,
+
+            googleSheetCsvUrl: DEFAULT_GOOGLE_SHEET_CSV,
+            unlockPrices: false,
+            activeModelName: 'Ma Répartition (60/15/10/10/5)',
+
+            peaTab: 'dca',
+            rebMode: 'buyOnly',
+            investAmount: 500,
+            dipBuying: false,
+            dipIntensity: 3,
+            selectedCrisis: 'gfc2008',
+
+            // Répartition cible par défaut : 60 % DCAM, 15 % PSP5, 10 % PUST, 10 % ETZ, 5 % PAEEM
+            allocations: {
+                msciWorld: 60, // DCAM
+                sp500: 15,     // PSP5
+                nasdaq: 10,    // PUST
+                stoxx600: 10,  // ETZ
+                msciEm: 5      // PAEEM
+            },
+            etfPrices: {
+                msciWorld: 5.45,
+                sp500: 52.80,
+                nasdaq: 86.40,
+                stoxx600: 21.50,
+                msciEm: 26.20
+            },
+            heldShares: {
+                msciWorld: 0,
+                sp500: 0,
+                nasdaq: 0,
+                stoxx600: 0,
+                msciEm: 0
+            },
+            pruPrices: {
+                msciWorld: 5.10,
+                sp500: 49.50,
+                nasdaq: 81.00,
+                stoxx600: 20.40,
+                msciEm: 25.00
+            },
+            lastDcaResult: null
+        };
+
+        function saveUserPrefs() {
+            try {
+                const payload = {
+                    googleSheetCsvUrl: state.googleSheetCsvUrl,
+                    allocations: state.allocations,
+                    activeModelName: state.activeModelName,
+                    etfPrices: state.etfPrices,
+                    heldShares: state.heldShares,
+                    pruPrices: state.pruPrices,
+                    investAmount: state.investAmount,
+                    dipBuying: state.dipBuying,
+                    dipIntensity: state.dipIntensity,
+                    riskFreeRate: state.riskFreeRate
+                };
+                localStorage.setItem(STORAGE_KEY_USER_PREFS, JSON.stringify(payload));
+            } catch (_) {}
+        }
+
+        function loadUserPrefs() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_USER_PREFS);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (typeof parsed.googleSheetCsvUrl === 'string' && parsed.googleSheetCsvUrl.trim()) {
+                    state.googleSheetCsvUrl = parsed.googleSheetCsvUrl.trim();
+                }
+                if (parsed.allocations) Object.assign(state.allocations, parsed.allocations);
+                if (typeof parsed.activeModelName === 'string') state.activeModelName = parsed.activeModelName;
+                if (parsed.etfPrices) Object.assign(state.etfPrices, parsed.etfPrices);
+                if (parsed.heldShares) Object.assign(state.heldShares, parsed.heldShares);
+                if (parsed.pruPrices) Object.assign(state.pruPrices, parsed.pruPrices);
+                if (typeof parsed.investAmount === 'number') state.investAmount = parsed.investAmount;
+                if (typeof parsed.dipBuying === 'boolean') state.dipBuying = parsed.dipBuying;
+                if (typeof parsed.dipIntensity === 'number') state.dipIntensity = parsed.dipIntensity;
+                if (typeof parsed.riskFreeRate === 'number') state.riskFreeRate = parsed.riskFreeRate;
+            } catch (_) {}
+        }
+
+        // =========================================================================
+        // 4. SYNCHRONISATION TEMPS RÉEL : GOOGLE SHEETS CSV + RELAIS YAHOO FINANCE
+        // =========================================================================
+        const CORS_PROXIES = [
+            (url) => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+            (url) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`,
+            (url) => `https://corsproxy.io/?${encodeURIComponent(url)}`
+        ];
+
+        async function fetchWithTimeout(url, timeoutMs = 5000) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+            try {
+                const res = await fetch(url, { signal: controller.signal, cache: 'no-store' });
+                clearTimeout(timer);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                return res;
+            } catch (err) {
+                clearTimeout(timer);
+                throw err;
+            }
+        }
+
+        function parseCsvLine(line, delimiter = ',') {
+            const cells = [];
+            let current = '';
+            let inQuotes = false;
+            for (let i = 0; i < line.length; i++) {
+                const ch = line[i];
+                if (ch === '"') {
+                    if (inQuotes && line[i + 1] === '"') {
+                        current += '"';
+                        i++;
+                    } else {
+                        inQuotes = !inQuotes;
+                    }
+                } else if (ch === delimiter && !inQuotes) {
+                    cells.push(current.trim());
+                    current = '';
+                } else {
+                    current += ch;
+                }
+            }
+            cells.push(current.trim());
+            return cells;
+        }
+
+        // Vérifie si une cellule Google Sheets est un placeholder en cours de calcul ou une erreur
+        function isGoogleSheetsLoadingOrError(rawCell) {
+            if (!rawCell) return true;
+            const upper = rawCell.toUpperCase();
+            return (
+                upper.includes('CHARGEMENT') ||
+                upper.includes('LOADING') ||
+                upper.includes('#N/A') ||
+                upper.includes('#ERROR') ||
+                upper.includes('#REF') ||
+                upper.includes('#VALUE') ||
+                upper.includes('#NAME')
+            );
+        }
+
+        // Parse une valeur numérique format FR ("5,42", "23 587,96 €") ou EN ("5.42")
+        function parseNumericCell(rawStr) {
+            if (!rawStr || isGoogleSheetsLoadingOrError(rawStr)) return NaN;
+            const cleaned = rawStr
+                .replace(/[\u00A0\u202F\s€$£]/g, '')
+                .replace(',', '.');
+            if (!/^[-+]?\d*\.?\d+$/.test(cleaned)) return NaN;
+            const val = parseFloat(cleaned);
+            return (!isNaN(val) && isFinite(val) && val > 0) ? val : NaN;
+        }
+
+        function mapCsvKeyToInternalId(rawKey) {
+            const k = rawKey.toUpperCase().replace(/[^A-Z0-9]/g, '');
+            if (k.includes('DCAM') || k.includes('MSCIWORLD')) return { type: 'etf', id: 'msciWorld', label: 'DCAM' };
+            if (k.includes('PSP5') || k.includes('SP500') || k === 'INX') return { type: 'etf_or_idx', id: 'sp500', label: 'PSP5/SP500' };
+            if (k.includes('PUST') || k.includes('NASDAQ') || k === 'IXIC') return { type: 'etf_or_idx', id: 'nasdaq', label: 'PUST/NASDAQ' };
+            if (k.includes('ETZ') || k.includes('STOXX') || k === 'SXXP') return { type: 'etf_or_idx', id: 'stoxx600', label: 'ETZ/STOXX' };
+            if (k.includes('PAEEM') || k.includes('AEEM') || k.includes('EMERG')) return { type: 'etf', id: 'msciEm', label: 'PAEEM' };
+            if (k.includes('EURUSD')) return { type: 'fx', id: 'eurusd', label: 'EURUSD' };
+            return null;
+        }
+
+        // Lecture du CSV Google Sheets avec détection des cellules "Chargement en cours..."
+        async function fetchFromGoogleSheetsCsv(csvUrl) {
+            const separator = csvUrl.includes('?') ? '&' : '?';
+            const targetWithBust = `${csvUrl}${separator}_t=${Date.now()}`;
+
+            const candidateUrls = [
+                { url: targetWithBust, via: 'Direct Google Sheets' },
+                { url: `https://api.allorigins.win/raw?url=${encodeURIComponent(targetWithBust)}`, via: 'Relais AllOrigins' },
+                { url: `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetWithBust)}`, via: 'Relais CodeTabs' }
+            ];
+
+            let csvText = null;
+            let viaMethod = '';
+
+            for (const cand of candidateUrls) {
+                try {
+                    const res = await fetchWithTimeout(cand.url, 5500);
+                    const text = await res.text();
+                    if (text && !text.trim().startsWith('<!DOCTYPE') && !text.trim().startsWith('<html') && text.includes('\n')) {
+                        csvText = text;
+                        viaMethod = cand.via;
+                        break;
+                    }
+                } catch (_) {}
+            }
+
+            if (!csvText) throw new Error('CSV Google Sheets inaccessible');
+
+            const lines = csvText.trim().split(/\r?\n/).filter(l => l.trim().length > 0);
+            const delimiter = (lines[0].split(';').length > lines[0].split(',').length) ? ';' : ',';
+
+            const parsedData = {
+                etfPrices: {},
+                indexPrices: {},
+                eurusd: null,
+                loadingKeys: [],
+                validCount: 0,
+                via: viaMethod
+            };
+
+            lines.forEach(line => {
+                const cols = parseCsvLine(line, delimiter);
+                if (cols.length < 2) return;
+
+                const rawKey = cols[0];
+                const rawVal = cols[1];
+                const mapping = mapCsvKeyToInternalId(rawKey);
+                if (!mapping) return;
+
+                // Détection explicite de "Chargement en cours..." ou erreur Google Sheets
+                if (isGoogleSheetsLoadingOrError(rawVal)) {
+                    parsedData.loadingKeys.push(`${mapping.label} (${rawVal})`);
+                    return;
+                }
+
+                const val = parseNumericCell(rawVal);
+                if (isNaN(val)) return;
+
+                parsedData.validCount++;
+
+                if (mapping.type === 'fx') {
+                    parsedData.eurusd = val;
+                } else if (mapping.type === 'etf') {
+                    parsedData.etfPrices[mapping.id] = Number(val.toFixed(3));
+                } else if (mapping.type === 'etf_or_idx') {
+                    const kUpper = rawKey.toUpperCase();
+                    if (kUpper.includes('SP500') || kUpper.includes('NASDAQ') || kUpper.includes('STOXX') || val > 400) {
+                        parsedData.indexPrices[mapping.id] = val;
+                    } else {
+                        parsedData.etfPrices[mapping.id] = Number(val.toFixed(3));
+                    }
+                }
+            });
+
+            return parsedData;
+        }
+
+        // Récupération d'un cours en direct via Yahoo Finance (utilisé automatiquement en relais/complément)
+        async function fetchYahooLastPrice(symbol) {
+            const endpoints = [
+                `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=5d&interval=1d`,
+                `https://query2.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=5d&interval=1d`
+            ];
+
+            const attempts = [];
+            for (const endpoint of endpoints) {
+                for (const proxyFn of CORS_PROXIES) {
+                    attempts.push((async () => {
+                        const res = await fetchWithTimeout(proxyFn(endpoint), 4500);
+                        const data = await res.json();
+                        const result = data?.chart?.result?.[0];
+                        if (!result) throw new Error('Pas de résultat Yahoo');
+
+                        const metaPrice = result?.meta?.regularMarketPrice;
+                        if (metaPrice && !isNaN(metaPrice) && metaPrice > 0) {
+                            return Number(metaPrice);
+                        }
+                        const closes = (result?.indicators?.quote?.[0]?.close || []).filter(v => v != null && !isNaN(v) && v > 0);
+                        if (closes.length > 0) {
+                            return Number(closes[closes.length - 1]);
+                        }
+                        throw new Error('Cours vide');
+                    })());
+                }
+            }
+            return Promise.any(attempts);
+        }
+
+        async function syncMarketData(isManual = false) {
+            const spinner = document.getElementById('syncSpinnerBadge');
+            const refreshIcon = document.getElementById('refreshIcon');
+            const diagBox = document.getElementById('csvDiagnosticBox');
+            const etfBadge = document.getElementById('etfStatusBadge');
+            const etfText = document.getElementById('etfStatusText');
+
+            spinner.classList.remove('hidden');
+            refreshIcon.classList.add('animate-spin');
+
+            let csvValidCount = 0;
+            let csvLoadingKeys = [];
+            let csvVia = '';
+            let yahooFallbackCount = 0;
+
+            try {
+                // ÉTAPE 1 : Interroger le CSV Google Sheets configuré
+                if (state.googleSheetCsvUrl && state.googleSheetCsvUrl.trim()) {
+                    try {
+                        const csvData = await fetchFromGoogleSheetsCsv(state.googleSheetCsvUrl.trim());
+                        csvValidCount = csvData.validCount;
+                        csvLoadingKeys = csvData.loadingKeys;
+                        csvVia = csvData.via;
+
+                        Object.entries(csvData.etfPrices).forEach(([id, price]) => {
+                            state.etfPrices[id] = price;
+                        });
+
+                        const lastRow = state.history[state.history.length - 1];
+                        Object.entries(csvData.indexPrices).forEach(([id, price]) => {
+                            lastRow[id] = price;
+                        });
+                        if (csvData.eurusd) {
+                            lastRow.eurusd = csvData.eurusd;
+                        }
+                    } catch (err) {
+                        csvLoadingKeys = ['Erreur réseau CSV'];
+                    }
+                }
+
+                // ÉTAPE 2 : Pour tout ETF ou taux EUR/USD manquant (ou marqué "Chargement en cours..." dans Google Sheets),
+                // basculer automatiquement sur Yahoo Finance (.PA et =X)
+                const missingEtfs = INDICES_CONFIG.filter(cfg => {
+                    // Si le CSV n'a pas fourni de prix valide pour cet ETF, on va le chercher sur Yahoo Finance
+                    return csvLoadingKeys.some(k => k.toUpperCase().includes(cfg.etfTicker)) || csvValidCount === 0;
+                });
+
+                await Promise.all([
+                    ...missingEtfs.map(async (cfg) => {
+                        try {
+                            const price = await fetchYahooLastPrice(cfg.etfYahoo);
+                            state.etfPrices[cfg.id] = Number(price.toFixed(3));
+                            yahooFallbackCount++;
+                        } catch (_) {}
+                    }),
+                    (async () => {
+                        try {
+                            const fx = await fetchYahooLastPrice('EURUSD=X');
+                            if (fx > 0.5 && fx < 2.5) {
+                                state.history[state.history.length - 1].eurusd = Number(fx.toFixed(4));
+                            }
+                        } catch (_) {}
+                    })()
+                ]);
+
+                // ÉTAPE 3 : Mise à jour des badges et du diagnostic détaillé
+                if (csvValidCount > 0 && csvLoadingKeys.length === 0) {
+                    etfBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium border bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300';
+                    etfText.textContent = `Google Sheets CSV actif (${csvValidCount} valeurs)`;
+                    diagBox.innerHTML = `<span class="text-emerald-600 dark:text-emerald-400 font-semibold">✓ Connexion réussie (${csvVia}) :</span> ${csvValidCount} valeurs numériques valides extraites de votre Google Sheet.`;
+                } else if (csvLoadingKeys.length > 0 && yahooFallbackCount > 0) {
+                    etfBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium border bg-sky-500/10 border-sky-500/30 text-sky-700 dark:text-sky-300';
+                    etfText.textContent = `Relais Yahoo Finance (${yahooFallbackCount}/5 ETF)`;
+                    diagBox.innerHTML = `<span class="text-amber-600 dark:text-amber-400 font-semibold">⚠ Google Sheets en cours de calcul :</span> Cellules ignorées [${csvLoadingKeys.join(', ')}]. <span class="text-sky-600 dark:text-sky-400 font-semibold">Relais automatique Yahoo Finance activé (${yahooFallbackCount}/5 ETF récupérés).</span>`;
+                } else if (yahooFallbackCount > 0) {
+                    etfBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium border bg-sky-500/10 border-sky-500/30 text-sky-700 dark:text-sky-300';
+                    etfText.textContent = `Cours Yahoo Finance (${yahooFallbackCount}/5 ETF)`;
+                    diagBox.innerHTML = `<span class="text-sky-600 dark:text-sky-400 font-semibold">✓ Relais Yahoo Finance :</span> ${yahooFallbackCount}/5 ETF PEA actualisés en direct.`;
+                } else {
+                    etfBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium border bg-amber-500/10 border-amber-500/30 text-amber-700 dark:text-amber-300';
+                    etfText.textContent = `Prix ETF : Référence / Manuel`;
+                    diagBox.innerHTML = `<span class="text-amber-600 dark:text-amber-400 font-semibold">ℹ Mode autonome :</span> Flux externes bloqués par cet environnement ou feuille Google Sheets en attente (${csvLoadingKeys.join(', ') || 'hors ligne'}). Les prix sauvegardés sont utilisés.`;
+                }
+
+                saveUserPrefs();
+                updateAll();
+
+                if (isManual) {
+                    if (csvValidCount > 0 || yahooFallbackCount > 0) {
+                        showToast(`Actualisation terminée (${csvValidCount} via CSV, ${yahooFallbackCount} via relais Yahoo Finance).`, true);
+                    } else {
+                        showToast('Google Sheets affiche encore "Chargement en cours..." et les flux externes sont restreints ici. Ouvrez index.html dans votre navigateur.', false);
+                    }
+                }
+            } finally {
+                spinner.classList.add('hidden');
+                refreshIcon.classList.remove('animate-spin');
+            }
+        }
+
+        // =========================================================================
+        // 5. UTILITAIRES DE FORMATAGE, CONVERSION EUR/USD & CALCULS FINANCIERS
+        // =========================================================================
+        function formatNumber(val, decimals = 2) {
+            if (val === null || val === undefined || isNaN(val)) return '—';
+            return new Intl.NumberFormat('fr-FR', {
+                minimumFractionDigits: decimals,
+                maximumFractionDigits: decimals
+            }).format(val);
+        }
+
+        function formatCurrency(val, decimals = 2) {
+            if (val === null || val === undefined || isNaN(val)) return '—';
+            return `${formatNumber(val, decimals)} €`;
+        }
+
+        function formatSignedPercent(val, decimals = 2) {
+            if (val === null || val === undefined || isNaN(val)) return '—';
+            const sign = val > 0 ? '+' : '';
+            return `${sign}${formatNumber(val, decimals)} %`;
+        }
+
+        function showToast(message, isSuccess = true) {
+            const toast = document.getElementById('toastNotification');
+            const text = document.getElementById('toastText');
+            toast.className = isSuccess
+                ? 'rounded-xl px-4 py-2.5 text-xs border flex items-center justify-between gap-3 bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+                : 'rounded-xl px-4 py-2.5 text-xs border flex items-center justify-between gap-3 bg-slate-100 dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300';
+            text.textContent = message;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 6000);
+        }
+
+        function getSeriesInSelectedCurrency(cfg, rows) {
+            return rows.map(row => {
+                const rawVal = row[cfg.id];
+                if (state.currencyMode === 'eur' && cfg.currency === 'USD') {
+                    const fx = row.eurusd || 1.055;
+                    return rawVal / fx;
+                }
+                return rawVal;
+            });
+        }
+
+        function getNormalizedTargetWeights() {
+            let sum = 0;
+            INDICES_CONFIG.forEach(cfg => {
+                sum += Math.max(0, Number(state.allocations[cfg.id]) || 0);
+            });
+            const weights = {};
+            INDICES_CONFIG.forEach(cfg => {
+                const raw = Math.max(0, Number(state.allocations[cfg.id]) || 0);
+                weights[cfg.id] = sum > 0 ? raw / sum : 1 / INDICES_CONFIG.length;
+            });
+            return { weights, rawSum: sum };
+        }
+
+        function computeSyntheticPortfolioRawSeries(sliceData) {
+            const { weights } = getNormalizedTargetWeights();
+            const n = sliceData.length;
+            if (n === 0) return [];
+
+            const seriesByIndex = {};
+            INDICES_CONFIG.forEach(cfg => {
+                seriesByIndex[cfg.id] = getSeriesInSelectedCurrency(cfg, sliceData);
+            });
+
+            const series = [100];
+            const pockets = {};
+            INDICES_CONFIG.forEach(cfg => {
+                pockets[cfg.id] = 100 * weights[cfg.id];
+            });
+
+            let currentYear = sliceData[0].ym.slice(0, 4);
+
+            for (let i = 1; i < n; i++) {
+                let totalVal = 0;
+                INDICES_CONFIG.forEach(cfg => {
+                    const prevPrice = seriesByIndex[cfg.id][i - 1];
+                    const currPrice = seriesByIndex[cfg.id][i];
+                    const ret = prevPrice > 0 ? currPrice / prevPrice : 1;
+                    pockets[cfg.id] *= ret;
+                    totalVal += pockets[cfg.id];
+                });
+
+                series.push(totalVal);
+
+                const rowYear = sliceData[i].ym.slice(0, 4);
+                if (rowYear !== currentYear) {
+                    currentYear = rowYear;
+                    INDICES_CONFIG.forEach(cfg => {
+                        pockets[cfg.id] = totalVal * weights[cfg.id];
+                    });
+                }
+            }
+            return series;
+        }
+
+        function transformSeriesByMode(rawValues, mode) {
+            if (!rawValues || rawValues.length === 0) return [];
+            const baseVal = rawValues[0];
+            let runningMax = -Infinity;
+
+            return rawValues.map(val => {
+                if (val > runningMax) runningMax = val;
+                if (mode === 'base100') return (val / baseVal) * 100;
+                if (mode === 'percent') return ((val / baseVal) - 1) * 100;
+                if (mode === 'drawdown') return ((val / runningMax) - 1) * 100;
+                return val;
+            });
+        }
+
+        function computeRiskReturnMetrics(rawValues, sliceData, riskFreePct) {
+            const n = rawValues.length;
+            if (n < 2) {
+                return { totalReturn: 0, cagr: 0, volatility: 0, maxDrawdown: 0, sharpe: 0 };
+            }
+
+            const startVal = rawValues[0];
+            const endVal = rawValues[n - 1];
+            const totalReturn = ((endVal / startVal) - 1) * 100;
+            const yearsDiff = Math.max(1 / 12, sliceData[n - 1].yearFrac - sliceData[0].yearFrac);
+            const cagr = (Math.pow(endVal / startVal, 1 / yearsDiff) - 1) * 100;
+
+            let peak = -Infinity;
+            let maxDd = 0;
+            for (let i = 0; i < n; i++) {
+                if (rawValues[i] > peak) peak = rawValues[i];
+                const dd = ((rawValues[i] / peak) - 1) * 100;
+                if (dd < maxDd) maxDd = dd;
+            }
+
+            const annualizedReturns = [];
+            for (let i = 1; i < n; i++) {
+                const dt = Math.max(1 / 252, sliceData[i].yearFrac - sliceData[i - 1].yearFrac);
+                const r = (rawValues[i] / rawValues[i - 1]) - 1;
+                annualizedReturns.push(r / Math.sqrt(dt));
+            }
+
+            const mean = annualizedReturns.reduce((a, b) => a + b, 0) / annualizedReturns.length;
+            const variance = annualizedReturns.reduce((acc, val) => acc + Math.pow(val - mean, 2), 0) / Math.max(1, annualizedReturns.length - 1);
+            const volatility = Math.sqrt(variance) * 100;
+            const sharpe = volatility > 0.01 ? (cagr - riskFreePct) / volatility : 0;
+
+            return { totalReturn, cagr, volatility, maxDrawdown: maxDd, sharpe };
+        }
+
+        function getLatestIndexDrawdowns() {
+            const ddMap = {};
+            INDICES_CONFIG.forEach(cfg => {
+                const fullSeries = getSeriesInSelectedCurrency(cfg, state.history);
+                const latest = fullSeries[fullSeries.length - 1];
+                const athNative = Math.max(cfg.athValue, ...state.history.map(r => r[cfg.id]));
+                const effectiveAth = (state.currencyMode === 'eur' && cfg.currency === 'USD')
+                    ? Math.max(...fullSeries)
+                    : athNative;
+                ddMap[cfg.id] = ((latest / effectiveAth) - 1) * 100;
+            });
+            return ddMap;
+        }
+
+        // =========================================================================
+        // 6. MODULE PEA : VALORISATION AU NOMBRE DE PARTS, PRU, SIMULATION & DCA
+        // =========================================================================
+        function getPortfolioValuationBreakdown() {
+            let totalInvested = 0;
+            let totalCurrent = 0;
+            let totalShares = 0;
+            const lines = {};
+
+            INDICES_CONFIG.forEach(cfg => {
+                const shares = Math.max(0, Number(state.heldShares[cfg.id]) || 0);
+                const pru = Math.max(0, Number(state.pruPrices[cfg.id]) || 0);
+                const price = Math.max(0.01, Number(state.etfPrices[cfg.id]) || cfg.defaultEtfPrice);
+
+                const invested = shares * pru;
+                const current = shares * price;
+                const pnlEuro = current - invested;
+                const pnlPct = invested > 0 ? (pnlEuro / invested) * 100 : 0;
+
+                lines[cfg.id] = { shares, pru, price, invested, current, pnlEuro, pnlPct };
+                totalInvested += invested;
+                totalCurrent += current;
+                totalShares += shares;
+            });
+
+            return { lines, totalInvested, totalCurrent, totalShares };
+        }
+
+        function allocateWholeShares(totalBudget, targetWeightsMap) {
+            const results = {};
+            let totalSpent = 0;
+
+            INDICES_CONFIG.forEach(cfg => {
+                const price = Math.max(0.01, Number(state.etfPrices[cfg.id]) || cfg.defaultEtfPrice);
+                const weight = targetWeightsMap[cfg.id] || 0;
+                const idealAmount = totalBudget * weight;
+                const shares = Math.floor(idealAmount / price);
+                const spent = Number((shares * price).toFixed(2));
+
+                results[cfg.id] = { idealAmount, shares, spent, price, weight };
+                totalSpent = Number((totalSpent + spent).toFixed(2));
+            });
+
+            let cashLeft = Number((totalBudget - totalSpent).toFixed(2));
+            let safety = 0;
+            while (cashLeft > 0 && safety < 50) {
+                safety++;
+                let bestId = null;
+                let maxDeficit = -Infinity;
+
+                INDICES_CONFIG.forEach(cfg => {
+                    const item = results[cfg.id];
+                    if (item.weight > 0 && item.price <= cashLeft + 0.001) {
+                        const deficit = item.idealAmount - item.spent;
+                        if (deficit > maxDeficit) {
+                            maxDeficit = deficit;
+                            bestId = cfg.id;
+                        }
+                    }
+                });
+
+                if (!bestId) break;
+                results[bestId].shares += 1;
+                results[bestId].spent = Number((results[bestId].spent + results[bestId].price).toFixed(2));
+                totalSpent = Number((totalSpent + results[bestId].price).toFixed(2));
+                cashLeft = Number((totalBudget - totalSpent).toFixed(2));
+            }
+
+            return { results, totalSpent, cashLeft };
+        }
+
+        function renderPeaSection() {
+            const { weights, rawSum } = getNormalizedTargetWeights();
+            const portfolio = getPortfolioValuationBreakdown();
+
+            // 1) Cartes de synthèse patrimoniale (Capital investi, Valorisation, +/- Value Latente)
+            document.getElementById('summaryInvestedDisplay').textContent = formatCurrency(portfolio.totalInvested, 2);
+            document.getElementById('summaryCurrentValDisplay').textContent = formatCurrency(portfolio.totalCurrent, 2);
+
+            const totalPnlEuro = portfolio.totalCurrent - portfolio.totalInvested;
+            const totalPnlPct = portfolio.totalInvested > 0 ? (totalPnlEuro / portfolio.totalInvested) * 100 : 0;
+            const pnlEl = document.getElementById('summaryPnlDisplay');
+            const pnlBadge = document.getElementById('summaryPnlBadge');
+            const isPnlPos = totalPnlEuro >= 0;
+
+            pnlEl.textContent = `${totalPnlEuro >= 0 ? '+' : ''}${formatCurrency(totalPnlEuro, 2)} (${formatSignedPercent(totalPnlPct, 2)})`;
+            pnlEl.className = `text-base sm:text-lg font-mono font-bold mt-0.5 ${isPnlPos ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
+            pnlBadge.className = `text-[10px] font-mono px-2 py-1 rounded border ${
+                isPnlPos
+                    ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
+                    : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20'
+            }`;
+
+            // 2) Badge total répartition cible
+            const totalBadge = document.getElementById('totalTargetWeightBadge');
+            const isExact100 = Math.abs(rawSum - 100) < 0.05;
+            totalBadge.textContent = `${formatNumber(rawSum, 1)} %`;
+            totalBadge.className = isExact100
+                ? 'inline-flex items-center px-2 py-0.5 rounded-md font-mono text-xs bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
+                : 'inline-flex items-center px-2 py-0.5 rounded-md font-mono text-xs bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30';
+
+            document.getElementById('totalSharesDisplay').textContent = formatNumber(portfolio.totalShares, 0);
+            document.getElementById('totalInvestedFooterDisplay').textContent = formatCurrency(portfolio.totalInvested, 2);
+            document.getElementById('totalCurrentValDisplay').textContent = formatCurrency(portfolio.totalCurrent, 2);
+            const footerPnl = document.getElementById('totalPnlFooterDisplay');
+            footerPnl.textContent = `${totalPnlEuro >= 0 ? '+' : ''}${formatCurrency(totalPnlEuro, 2)}`;
+            footerPnl.className = `py-2.5 px-2.5 text-right font-mono ${isPnlPos ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
+
+            // Base de simulation du modèle choisi (portefeuille réel ou 10 000 € de démonstration si 0 parts)
+            const simBaseCapital = portfolio.totalCurrent > 0 ? portfolio.totalCurrent : 10000;
+            document.getElementById('totalModelSimDisplay').textContent = formatCurrency(simBaseCapital, 0);
+            document.getElementById('activeModelLabel').textContent = state.activeModelName;
+
+            const sliceData = state.history.slice(state.startIndex);
+            const synthMetrics = computeRiskReturnMetrics(computeSyntheticPortfolioRawSeries(sliceData), sliceData, Number(state.riskFreeRate) || 0);
+            document.getElementById('simModelCagr').textContent = `${formatSignedPercent(synthMetrics.cagr, 2)} / an`;
+            document.getElementById('simModelSharpe').textContent = formatNumber(synthMetrics.sharpe, 2);
+
+            // 3) Remplissage du tableau principal des 5 ETF PEA
+            const tbody = document.getElementById('peaConfigTableBody');
+            tbody.innerHTML = '';
+
+            INDICES_CONFIG.forEach(cfg => {
+                const targetPct = Number(state.allocations[cfg.id]) || 0;
+                const line = portfolio.lines[cfg.id];
+                const realWeightPct = portfolio.totalCurrent > 0 ? (line.current / portfolio.totalCurrent) * 100 : 0;
+
+                // Simulation du modèle sur le capital actuel
+                const simTargetEuro = simBaseCapital * weights[cfg.id];
+                const simDiffEuro = simTargetEuro - (portfolio.totalCurrent > 0 ? line.current : 0);
+                const simDiffShares = Math.round(simDiffEuro / line.price);
+
+                const linePnlPos = line.pnlEuro >= 0;
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition';
+                tr.innerHTML = `
+                    <td class="py-2.5 px-2.5 whitespace-nowrap">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${cfg.color}"></span>
+                            <div>
+                                <div class="font-bold text-slate-900 dark:text-white">${cfg.etfTicker}</div>
+                                <div class="text-[10px] text-slate-400">${cfg.shortName}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="py-2.5 px-2.5 text-center">
+                        <div class="inline-flex items-center justify-center relative w-16">
+                            <input type="number" min="0" max="100" step="1" data-alloc-id="${cfg.id}" value="${targetPct}"
+                                class="pea-alloc-input w-full pl-1.5 pr-4 py-1.5 text-right font-mono text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-none focus:border-sky-500">
+                            <span class="absolute right-1.5 text-[10px] font-mono text-slate-400">%</span>
+                        </div>
+                    </td>
+                    <td class="py-2.5 px-2.5 text-center">
+                        <input type="number" min="0" step="1" data-shares-id="${cfg.id}" value="${line.shares}"
+                            class="pea-shares-input w-20 px-2 py-1.5 text-center font-mono text-xs font-bold rounded-lg border border-sky-500/40 bg-sky-500/5 dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-none focus:border-sky-500">
+                    </td>
+                    <td class="py-2.5 px-2.5 text-right">
+                        <div class="inline-flex items-center justify-end relative w-20">
+                            <input type="number" min="0" step="0.01" data-pru-id="${cfg.id}" value="${line.pru}"
+                                class="pea-pru-input w-full pl-1.5 pr-4 py-1.5 text-right font-mono text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-none focus:border-sky-500">
+                            <span class="absolute right-1.5 text-[10px] font-mono text-slate-400">€</span>
+                        </div>
+                    </td>
+                    <td class="py-2.5 px-2.5 text-right">
+                        <div class="inline-flex items-center justify-end relative w-20">
+                            <input type="number" min="0.01" step="0.01" data-price-id="${cfg.id}" value="${line.price}" ${state.unlockPrices ? '' : 'disabled'}
+                                class="pea-price-input w-full pl-1.5 pr-4 py-1.5 text-right font-mono text-xs font-semibold rounded-lg border ${
+                                    state.unlockPrices
+                                        ? 'border-amber-500/60 bg-white dark:bg-slate-950 text-slate-900 dark:text-white'
+                                        : 'border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900/70 text-slate-500 dark:text-slate-400 cursor-not-allowed'
+                                }">
+                            <span class="absolute right-1.5 text-[10px] font-mono text-slate-400">€</span>
+                        </div>
+                    </td>
+                    <td class="py-2.5 px-2.5 text-right font-mono font-bold text-slate-900 dark:text-white whitespace-nowrap">
+                        ${formatCurrency(line.current, 2)}
+                    </td>
+                    <td class="py-2.5 px-2.5 text-right font-mono whitespace-nowrap">
+                        ${line.shares > 0 ? `
+                            <div class="font-semibold ${linePnlPos ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
+                                ${linePnlPos ? '+' : ''}${formatCurrency(line.pnlEuro, 2)}
+                            </div>
+                            <div class="text-[10px] ${linePnlPos ? 'text-emerald-600/80 dark:text-emerald-400/80' : 'text-rose-600/80 dark:text-rose-400/80'}">
+                                ${formatSignedPercent(line.pnlPct, 1)}
+                            </div>
+                        ` : '<span class="text-slate-400">—</span>'}
+                    </td>
+                    <td class="py-2.5 px-2.5 text-right font-mono text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                        ${portfolio.totalCurrent > 0 ? formatNumber(realWeightPct, 1) + ' %' : '—'}
+                    </td>
+                    <td class="py-2.5 px-2.5 text-right font-mono whitespace-nowrap">
+                        <div class="font-semibold text-slate-800 dark:text-slate-200">${formatCurrency(simTargetEuro, 0)}</div>
+                        ${portfolio.totalCurrent > 0 ? `
+                            <div class="text-[10px] ${simDiffEuro >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400'}">
+                                ${simDiffEuro >= 0 ? '+' : ''}${formatCurrency(simDiffEuro, 0)} (${simDiffShares >= 0 ? '+' : ''}${simDiffShares} p.)
+                            </div>
+                        ` : `<div class="text-[10px] text-slate-400">≈ ${Math.floor(simTargetEuro / line.price)} parts</div>`}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            // Écouteurs d'événements sur les champs du tableau
+            document.querySelectorAll('.pea-alloc-input').forEach(inp => {
+                inp.addEventListener('input', (e) => {
+                    state.allocations[e.target.dataset.allocId] = Math.max(0, parseFloat(e.target.value) || 0);
+                    state.activeModelName = 'Allocation personnalisée';
+                    saveUserPrefs();
+                    updateAll();
+                });
+            });
+
+            document.querySelectorAll('.pea-shares-input').forEach(inp => {
+                inp.addEventListener('input', (e) => {
+                    state.heldShares[e.target.dataset.sharesId] = Math.max(0, parseFloat(e.target.value) || 0);
+                    saveUserPrefs();
+                    renderPeaSection();
+                    renderStressTest();
+                });
+            });
+
+            document.querySelectorAll('.pea-pru-input').forEach(inp => {
+                inp.addEventListener('input', (e) => {
+                    state.pruPrices[e.target.dataset.pruId] = Math.max(0, parseFloat(e.target.value) || 0);
+                    saveUserPrefs();
+                    renderPeaSection();
+                });
+            });
+
+            document.querySelectorAll('.pea-price-input').forEach(inp => {
+                inp.addEventListener('input', (e) => {
+                    state.etfPrices[e.target.dataset.priceId] = Math.max(0.01, parseFloat(e.target.value) || 0.01);
+                    saveUserPrefs();
+                    renderPeaSection();
+                    renderStressTest();
+                });
+            });
+
+            renderDcaAndRebalanceResults();
+        }
+
+        function renderDcaAndRebalanceResults() {
+            const { weights } = getNormalizedTargetWeights();
+            const ddMap = getLatestIndexDrawdowns();
+            const budget = Math.max(0, Number(state.investAmount) || 0);
+            const portfolio = getPortfolioValuationBreakdown();
+
+            // A. CALCUL DU DCA
+            const effectiveWeights = {};
+            if (state.dipBuying) {
+                const intensity = Number(state.dipIntensity) || 3;
+                let rawScoreSum = 0;
+                const scores = {};
+
+                INDICES_CONFIG.forEach(cfg => {
+                    const w = weights[cfg.id];
+                    const ddAbs = Math.max(0, -ddMap[cfg.id]) / 100;
+                    const score = w * (1 + intensity * ddAbs);
+                    scores[cfg.id] = score;
+                    rawScoreSum += score;
+                });
+
+                INDICES_CONFIG.forEach(cfg => {
+                    effectiveWeights[cfg.id] = rawScoreSum > 0 ? scores[cfg.id] / rawScoreSum : weights[cfg.id];
+                });
+            } else {
+                INDICES_CONFIG.forEach(cfg => {
+                    effectiveWeights[cfg.id] = weights[cfg.id];
+                });
+            }
+
+            const dcaAllocation = allocateWholeShares(budget, effectiveWeights);
+            state.lastDcaResult = dcaAllocation;
+
+            const dcaBody = document.getElementById('dcaResultsBody');
+            dcaBody.innerHTML = '';
+
+            INDICES_CONFIG.forEach(cfg => {
+                const item = dcaAllocation.results[cfg.id];
+                const line = portfolio.lines[cfg.id];
+                const baseWeightPct = weights[cfg.id] * 100;
+                const appliedWeightPct = effectiveWeights[cfg.id] * 100;
+                const diffWeight = appliedWeightPct - baseWeightPct;
+
+                const totalNewShares = line.shares + item.shares;
+                const newPru = totalNewShares > 0
+                    ? ((line.shares * line.pru) + (item.shares * item.price)) / totalNewShares
+                    : item.price;
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition';
+                tr.innerHTML = `
+                    <td class="py-2.5 px-3 font-semibold text-slate-900 dark:text-white whitespace-nowrap">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${cfg.color}"></span>
+                            <span>${cfg.etfTicker}</span>
+                            <span class="text-[10px] font-mono text-slate-400">@ ${formatCurrency(item.price, 2)}</span>
+                        </div>
+                    </td>
+                    <td class="py-2.5 px-3 text-right font-mono whitespace-nowrap">
+                        <span class="font-semibold text-slate-800 dark:text-slate-200">${formatNumber(appliedWeightPct, 1)} %</span>
+                        ${state.dipBuying && Math.abs(diffWeight) >= 0.1
+                            ? `<span class="block text-[10px] ${diffWeight > 0 ? 'text-emerald-500' : 'text-slate-400'}">${diffWeight > 0 ? '+' : ''}${formatNumber(diffWeight, 1)} pts</span>`
+                            : ''}
+                    </td>
+                    <td class="py-2.5 px-3 text-right font-mono text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                        ${formatCurrency(item.idealAmount, 2)}
+                    </td>
+                    <td class="py-2.5 px-3 text-center whitespace-nowrap">
+                        <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg font-mono text-xs font-bold ${
+                            item.shares > 0
+                                ? 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/30'
+                                : 'bg-slate-100 dark:bg-slate-800 text-slate-400'
+                        }">
+                            +${item.shares} part${item.shares > 1 ? 's' : ''}
+                        </span>
+                    </td>
+                    <td class="py-2.5 px-3 text-right font-mono font-bold text-slate-900 dark:text-white whitespace-nowrap">
+                        ${formatCurrency(item.spent, 2)}
+                    </td>
+                    <td class="py-2.5 px-3 text-right font-mono text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                        ${item.shares > 0 ? formatCurrency(newPru, 2) : '—'}
+                    </td>
+                `;
+                dcaBody.appendChild(tr);
+            });
+
+            document.getElementById('dcaTotalSpentDisplay').textContent = formatCurrency(dcaAllocation.totalSpent, 2);
+            document.getElementById('dcaCashLeftDisplay').textContent = formatCurrency(dcaAllocation.cashLeft, 2);
+
+            // B. CALCUL DU RÉÉQUILIBRAGE
+            const totalCurrentVal = portfolio.totalCurrent;
+            const emptyAlert = document.getElementById('rebalanceEmptyAlert');
+            if (totalCurrentVal === 0 && budget === 0) {
+                emptyAlert.classList.remove('hidden');
+            } else {
+                emptyAlert.classList.add('hidden');
+            }
+
+            const targetTotalVal = totalCurrentVal + budget;
+            const rebBody = document.getElementById('rebalanceResultsBody');
+            rebBody.innerHTML = '';
+
+            const deltas = {};
+            let positiveDeficitSum = 0;
+
+            INDICES_CONFIG.forEach(cfg => {
+                const curr = portfolio.lines[cfg.id].current;
+                const ideal = targetTotalVal * weights[cfg.id];
+                const diff = ideal - curr;
+                deltas[cfg.id] = { curr, ideal, diff };
+                if (diff > 0) positiveDeficitSum += diff;
+            });
+
+            let netCashFlow = 0;
+            const executedActions = {};
+
+            if (state.rebMode === 'buyOnly') {
+                const buyWeights = {};
+                INDICES_CONFIG.forEach(cfg => {
+                    if (positiveDeficitSum > 0) {
+                        buyWeights[cfg.id] = deltas[cfg.id].diff > 0 ? deltas[cfg.id].diff / positiveDeficitSum : 0;
+                    } else {
+                        buyWeights[cfg.id] = weights[cfg.id];
+                    }
+                });
+                const buyAlloc = allocateWholeShares(budget, buyWeights);
+                INDICES_CONFIG.forEach(cfg => {
+                    const item = buyAlloc.results[cfg.id];
+                    executedActions[cfg.id] = {
+                        sharesDelta: item.shares,
+                        euroDelta: item.spent,
+                        newVal: deltas[cfg.id].curr + item.spent
+                    };
+                    netCashFlow += item.spent;
+                });
+            } else {
+                let cashFromSales = 0;
+                INDICES_CONFIG.forEach(cfg => {
+                    const price = portfolio.lines[cfg.id].price;
+                    const diff = deltas[cfg.id].diff;
+                    if (diff < -price / 2) {
+                        const maxSellableShares = portfolio.lines[cfg.id].shares;
+                        const sharesToSell = Math.min(maxSellableShares, Math.round(Math.abs(diff) / price));
+                        const euroSold = sharesToSell * price;
+                        executedActions[cfg.id] = {
+                            sharesDelta: -sharesToSell,
+                            euroDelta: -euroSold,
+                            newVal: deltas[cfg.id].curr - euroSold
+                        };
+                        cashFromSales += euroSold;
+                    } else {
+                        executedActions[cfg.id] = {
+                            sharesDelta: 0,
+                            euroDelta: 0,
+                            newVal: deltas[cfg.id].curr
+                        };
+                    }
+                });
+
+                const totalBuyBudget = budget + cashFromSales;
+                const buyWeights = {};
+                INDICES_CONFIG.forEach(cfg => {
+                    buyWeights[cfg.id] = positiveDeficitSum > 0 && deltas[cfg.id].diff > 0
+                        ? deltas[cfg.id].diff / positiveDeficitSum
+                        : 0;
+                });
+
+                const buyAlloc = allocateWholeShares(totalBuyBudget, buyWeights);
+                INDICES_CONFIG.forEach(cfg => {
+                    if (executedActions[cfg.id].sharesDelta === 0) {
+                        const item = buyAlloc.results[cfg.id];
+                        executedActions[cfg.id] = {
+                            sharesDelta: item.shares,
+                            euroDelta: item.spent,
+                            newVal: deltas[cfg.id].curr + item.spent
+                        };
+                    }
+                    netCashFlow += executedActions[cfg.id].euroDelta;
+                });
+            }
+
+            let finalPortfolioVal = 0;
+            INDICES_CONFIG.forEach(cfg => {
+                finalPortfolioVal += executedActions[cfg.id].newVal;
+            });
+
+            INDICES_CONFIG.forEach(cfg => {
+                const d = deltas[cfg.id];
+                const act = executedActions[cfg.id];
+                const currPct = totalCurrentVal > 0 ? (d.curr / totalCurrentVal) * 100 : 0;
+                const targetPct = weights[cfg.id] * 100;
+                const afterPct = finalPortfolioVal > 0 ? (act.newVal / finalPortfolioVal) * 100 : 0;
+
+                let badgeHtml = `<span class="inline-block px-2.5 py-1 rounded-lg font-mono text-xs bg-slate-100 dark:bg-slate-800 text-slate-400">Conserver (0)</span>`;
+                if (act.sharesDelta > 0) {
+                    badgeHtml = `<span class="inline-block px-2.5 py-1 rounded-lg font-mono text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">Acheter +${act.sharesDelta} part${act.sharesDelta > 1 ? 's' : ''}</span>`;
+                } else if (act.sharesDelta < 0) {
+                    badgeHtml = `<span class="inline-block px-2.5 py-1 rounded-lg font-mono text-xs font-bold bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30">Vendre ${act.sharesDelta} part${Math.abs(act.sharesDelta) > 1 ? 's' : ''}</span>`;
+                }
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition';
+                tr.innerHTML = `
+                    <td class="py-2.5 px-3 font-semibold text-slate-900 dark:text-white whitespace-nowrap">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${cfg.color}"></span>
+                            <span>${cfg.etfTicker}</span>
+                        </div>
+                    </td>
+                    <td class="py-2.5 px-3 text-right font-mono whitespace-nowrap">
+                        <span class="text-slate-600 dark:text-slate-300">${formatNumber(currPct, 1)} %</span>
+                        <span class="text-slate-400 mx-1">→</span>
+                        <span class="font-semibold text-sky-600 dark:text-sky-400">${formatNumber(targetPct, 1)} %</span>
+                    </td>
+                    <td class="py-2.5 px-3 text-right font-mono ${d.diff >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'} whitespace-nowrap">
+                        ${d.diff >= 0 ? '+' : ''}${formatCurrency(d.diff, 0)}
+                    </td>
+                    <td class="py-2.5 px-3 text-center whitespace-nowrap">${badgeHtml}</td>
+                    <td class="py-2.5 px-3 text-right font-mono font-semibold text-slate-900 dark:text-white whitespace-nowrap">
+                        ${act.euroDelta > 0 ? '+' : ''}${formatCurrency(act.euroDelta, 2)}
+                    </td>
+                    <td class="py-2.5 px-3 text-right font-mono font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap">
+                        ${formatNumber(afterPct, 1)} %
+                    </td>
+                `;
+                rebBody.appendChild(tr);
+            });
+
+            const residualCash = Number((budget - netCashFlow).toFixed(2));
+            document.getElementById('rebProjectedTotalDisplay').textContent = formatCurrency(finalPortfolioVal, 2);
+            document.getElementById('rebCashResidualDisplay').textContent = formatCurrency(Math.max(0, residualCash), 2);
+        }
+
+        // =========================================================================
+        // 7. SIMULATEUR DE STRESS-TEST HISTORIQUE
+        // =========================================================================
+        function renderStressTest() {
+            const scenario = CRISIS_SCENARIOS[state.selectedCrisis] || CRISIS_SCENARIOS.gfc2008;
+            const portfolio = getPortfolioValuationBreakdown();
+            const { weights } = getNormalizedTargetWeights();
+
+            const hasRealHoldings = portfolio.totalCurrent > 0;
+            const baseCapital = hasRealHoldings ? portfolio.totalCurrent : 10000;
+
+            document.getElementById('stressBaseSourceLabel').textContent = hasRealHoldings
+                ? 'Votre PEA actuel'
+                : 'Base témoin 10 000 €';
+            document.getElementById('stressStartCapDisplay').textContent = formatCurrency(baseCapital, 2);
+
+            const tbody = document.getElementById('stressTableBody');
+            tbody.innerHTML = '';
+
+            let totalTroughVal = 0;
+
+            INDICES_CONFIG.forEach(cfg => {
+                const lineVal = hasRealHoldings
+                    ? portfolio.lines[cfg.id].current
+                    : baseCapital * weights[cfg.id];
+                const dropPct = scenario.drops[cfg.id] || -35;
+                const troughVal = lineVal * (1 + dropPct / 100);
+                const lossEuro = troughVal - lineVal;
+                totalTroughVal += troughVal;
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition';
+                tr.innerHTML = `
+                    <td class="py-2.5 px-3 font-semibold text-slate-900 dark:text-white whitespace-nowrap">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${cfg.color}"></span>
+                            <span>${cfg.etfTicker}</span>
+                            <span class="text-[10px] text-slate-400">(${cfg.shortName})</span>
+                        </div>
+                    </td>
+                    <td class="py-2.5 px-3 text-right font-mono text-slate-700 dark:text-slate-300 whitespace-nowrap">
+                        ${formatCurrency(lineVal, 2)}
+                    </td>
+                    <td class="py-2.5 px-3 text-right font-mono font-bold text-rose-600 dark:text-rose-400 whitespace-nowrap">
+                        ${formatSignedPercent(dropPct, 1)}
+                    </td>
+                    <td class="py-2.5 px-3 text-right font-mono font-semibold text-slate-900 dark:text-white whitespace-nowrap">
+                        ${formatCurrency(troughVal, 2)}
+                    </td>
+                    <td class="py-2.5 px-3 text-right font-mono font-semibold text-rose-600 dark:text-rose-400 whitespace-nowrap">
+                        ${formatCurrency(lossEuro, 2)}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            const totalLossEuro = totalTroughVal - baseCapital;
+            const totalDropPct = baseCapital > 0 ? (totalLossEuro / baseCapital) * 100 : 0;
+
+            document.getElementById('stressDropPctDisplay').textContent = formatSignedPercent(totalDropPct, 2);
+            document.getElementById('stressTroughValDisplay').textContent = formatCurrency(totalTroughVal, 2);
+            document.getElementById('stressLossEuroDisplay').textContent = formatCurrency(totalLossEuro, 2);
+        }
+
+        // =========================================================================
+        // 8. RENDU DES CARTES KPI, DU TABLEAU RENDEMENT/RISQUE & DU GRAPHIQUE
+        // =========================================================================
+        function renderKPIsAndRiskTable() {
+            const sliceData = state.history.slice(state.startIndex);
+            const startRow = sliceData[0];
+            const endRow = sliceData[sliceData.length - 1];
+            const rf = Number(state.riskFreeRate) || 0;
+
+            document.getElementById('eurUsdHeaderVal').textContent = formatNumber(endRow.eurusd || 1.055, 3);
+            document.getElementById('tablePeriodSubtitle').textContent =
+                `Calculé sur ${sliceData.length} mois (${startRow.label} → ${endRow.label}) • Devise : ${state.currencyMode === 'eur' ? 'Euros (€)' : "Devise d'origine"}`;
+            document.getElementById('tableCurrencyUnitHeader').textContent =
+                state.currencyMode === 'eur' ? 'EUR (€)' : 'Origine';
+
+            const kpiGrid = document.getElementById('kpiGrid');
+            const riskBody = document.getElementById('riskReturnTableBody');
+            kpiGrid.innerHTML = '';
+            riskBody.innerHTML = '';
+
+            const ddMap = getLatestIndexDrawdowns();
+
+            INDICES_CONFIG.forEach(cfg => {
+                const rawVals = getSeriesInSelectedCurrency(cfg, sliceData);
+                const metrics = computeRiskReturnMetrics(rawVals, sliceData, rf);
+                const endVal = rawVals[rawVals.length - 1];
+                const currentDdFromAth = ddMap[cfg.id];
+                const unitLabel = state.currencyMode === 'eur' ? 'EUR' : cfg.currency;
+
+                const perfColor = metrics.totalReturn >= 0
+                    ? 'text-emerald-600 dark:text-emerald-400'
+                    : 'text-rose-600 dark:text-rose-400';
+
+                const card = document.createElement('div');
+                card.className = `rounded-2xl border p-3.5 transition-all bg-white dark:bg-slate-900/95 ${
+                    cfg.visible
+                        ? 'border-slate-200 dark:border-slate-800 shadow-sm'
+                        : 'border-slate-200/50 dark:border-slate-800/40 opacity-45'
+                }`;
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${cfg.color}"></span>
+                            <h3 class="text-xs font-bold text-slate-900 dark:text-white truncate">${cfg.shortName}</h3>
+                        </div>
+                        <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-sky-600 dark:text-sky-400 font-semibold">${cfg.etfTicker}</span>
+                    </div>
+                    <div class="flex items-baseline justify-between gap-2">
+                        <div>
+                            <div class="text-[10px] text-slate-400">Niveau (${unitLabel})</div>
+                            <div class="text-sm sm:text-base font-mono font-bold text-slate-900 dark:text-white">${formatNumber(endVal, 2)}</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-[10px] text-slate-400">Repli / ATH</div>
+                            <div class="text-xs font-mono font-bold text-rose-600 dark:text-rose-400">${formatSignedPercent(currentDdFromAth, 2)}</div>
+                        </div>
+                    </div>
+                    <div class="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-[11px]">
+                        <span class="text-slate-400">Sharpe : <strong class="font-mono text-slate-700 dark:text-slate-200">${formatNumber(metrics.sharpe, 2)}</strong></span>
+                        <span class="font-mono font-semibold ${perfColor}">${formatSignedPercent(metrics.totalReturn, 1)}</span>
+                    </div>
+                `;
+                kpiGrid.appendChild(card);
+
+                const tr = document.createElement('tr');
+                tr.className = `hover:bg-slate-50 dark:hover:bg-slate-800/40 transition ${cfg.visible ? '' : 'opacity-45'}`;
+                tr.innerHTML = `
+                    <td class="py-3 px-4 font-semibold text-slate-900 dark:text-white whitespace-nowrap">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${cfg.color}"></span>
+                            <span>${cfg.name}</span>
+                            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">${cfg.etfTicker}</span>
+                        </div>
+                    </td>
+                    <td class="py-3 px-4 text-right font-mono font-semibold text-slate-900 dark:text-white whitespace-nowrap">
+                        ${formatNumber(endVal, 2)} <span class="text-[10px] text-slate-400">${unitLabel}</span>
+                    </td>
+                    <td class="py-3 px-4 text-right font-mono font-semibold ${perfColor} whitespace-nowrap">
+                        ${formatSignedPercent(metrics.totalReturn, 2)}
+                    </td>
+                    <td class="py-3 px-4 text-right font-mono text-slate-700 dark:text-slate-300 whitespace-nowrap">
+                        ${formatSignedPercent(metrics.cagr, 2)} / an
+                    </td>
+                    <td class="py-3 px-4 text-right font-mono text-slate-600 dark:text-slate-400 whitespace-nowrap">
+                        ${formatNumber(metrics.volatility, 2)} %
+                    </td>
+                    <td class="py-3 px-4 text-right font-mono whitespace-nowrap">
+                        <span class="inline-block px-2 py-0.5 rounded-md text-xs font-bold ${
+                            metrics.sharpe >= 0.7
+                                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                                : metrics.sharpe >= 0.3
+                                    ? 'bg-sky-500/15 text-sky-700 dark:text-sky-300'
+                                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                        }">
+                            ${formatNumber(metrics.sharpe, 2)}
+                        </span>
+                    </td>
+                    <td class="py-3 px-4 text-right font-mono text-rose-600/90 dark:text-rose-400/90 whitespace-nowrap">
+                        ${formatSignedPercent(metrics.maxDrawdown, 2)}
+                    </td>
+                    <td class="py-3 px-4 text-right font-mono font-bold text-rose-600 dark:text-rose-400 whitespace-nowrap">
+                        ${formatSignedPercent(currentDdFromAth, 2)}
+                    </td>
+                `;
+                riskBody.appendChild(tr);
+            });
+
+            // 6e Carte & Ligne : Portefeuille Synthétique
+            const synthRaw = computeSyntheticPortfolioRawSeries(sliceData);
+            const synthMetrics = computeRiskReturnMetrics(synthRaw, sliceData, rf);
+            const synthEndBase100 = synthRaw[synthRaw.length - 1];
+            const { weights } = getNormalizedTargetWeights();
+            let synthDdAth = 0;
+            INDICES_CONFIG.forEach(cfg => {
+                synthDdAth += weights[cfg.id] * ddMap[cfg.id];
+            });
+
+            const synthPerfColor = synthMetrics.totalReturn >= 0
+                ? 'text-emerald-600 dark:text-emerald-400'
+                : 'text-rose-600 dark:text-rose-400';
+
+            const synthCard = document.createElement('div');
+            synthCard.className = `rounded-2xl border p-3.5 transition-all bg-amber-500/5 dark:bg-amber-500/10 ${
+                state.showPortfolioCurve
+                    ? 'border-amber-400/50 shadow-sm'
+                    : 'border-slate-200/50 dark:border-slate-800/40 opacity-45'
+            }`;
+            synthCard.innerHTML = `
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="w-2.5 h-2.5 rounded-full shrink-0 bg-amber-300 ring-2 ring-amber-500/50"></span>
+                        <h3 class="text-xs font-bold text-slate-900 dark:text-white truncate">Mon Portefeuille</h3>
+                    </div>
+                    <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-700 dark:text-amber-300 font-semibold">Cible</span>
+                </div>
+                <div class="flex items-baseline justify-between gap-2">
+                    <div>
+                        <div class="text-[10px] text-slate-400">Base 100</div>
+                        <div class="text-sm sm:text-base font-mono font-bold text-slate-900 dark:text-white">${formatNumber(synthEndBase100, 1)}</div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-[10px] text-slate-400">Repli / ATH</div>
+                        <div class="text-xs font-mono font-bold text-rose-600 dark:text-rose-400">${formatSignedPercent(synthDdAth, 2)}</div>
+                    </div>
+                </div>
+                <div class="mt-2 pt-2 border-t border-amber-500/20 flex items-center justify-between text-[11px]">
+                    <span class="text-slate-500 dark:text-slate-400">Sharpe : <strong class="font-mono text-amber-600 dark:text-amber-300">${formatNumber(synthMetrics.sharpe, 2)}</strong></span>
+                    <span class="font-mono font-semibold ${synthPerfColor}">${formatSignedPercent(synthMetrics.totalReturn, 1)}</span>
+                </div>
+            `;
+            kpiGrid.appendChild(synthCard);
+
+            const synthTr = document.createElement('tr');
+            synthTr.className = `bg-amber-500/5 dark:bg-amber-500/10 font-medium transition ${state.showPortfolioCurve ? '' : 'opacity-45'}`;
+            synthTr.innerHTML = `
+                <td class="py-3 px-4 font-bold text-slate-900 dark:text-white whitespace-nowrap">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full shrink-0 bg-amber-300 ring-2 ring-amber-500/50"></span>
+                        <span>Portefeuille Synthétique (Votre Cible)</span>
+                    </div>
+                </td>
+                <td class="py-3 px-4 text-right font-mono font-semibold text-slate-900 dark:text-white whitespace-nowrap">
+                    ${formatNumber(synthEndBase100, 1)} <span class="text-[10px] text-slate-400">B100</span>
+                </td>
+                <td class="py-3 px-4 text-right font-mono font-bold ${synthPerfColor} whitespace-nowrap">
+                    ${formatSignedPercent(synthMetrics.totalReturn, 2)}
+                </td>
+                <td class="py-3 px-4 text-right font-mono font-semibold text-slate-800 dark:text-slate-200 whitespace-nowrap">
+                    ${formatSignedPercent(synthMetrics.cagr, 2)} / an
+                </td>
+                <td class="py-3 px-4 text-right font-mono text-slate-700 dark:text-slate-300 whitespace-nowrap">
+                    ${formatNumber(synthMetrics.volatility, 2)} %
+                </td>
+                <td class="py-3 px-4 text-right font-mono whitespace-nowrap">
+                    <span class="inline-block px-2 py-0.5 rounded-md text-xs font-bold bg-amber-500/20 text-amber-700 dark:text-amber-300">
+                        ${formatNumber(synthMetrics.sharpe, 2)}
+                    </span>
+                </td>
+                <td class="py-3 px-4 text-right font-mono text-rose-600/90 dark:text-rose-400/90 whitespace-nowrap">
+                    ${formatSignedPercent(synthMetrics.maxDrawdown, 2)}
+                </td>
+                <td class="py-3 px-4 text-right font-mono font-bold text-rose-600 dark:text-rose-400 whitespace-nowrap">
+                    ${formatSignedPercent(synthDdAth, 2)}
+                </td>
+            `;
+            riskBody.appendChild(synthTr);
+        }
+
+        function renderIndexPills() {
+            const container = document.getElementById('indexPills');
+            container.innerHTML = '';
+
+            INDICES_CONFIG.forEach(cfg => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium border transition select-none ${
+                    cfg.visible
+                        ? 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white shadow-sm'
+                        : 'bg-transparent border-slate-200 dark:border-slate-800/80 text-slate-400 dark:text-slate-500 hover:border-slate-300 dark:hover:border-slate-700'
+                }`;
+                btn.innerHTML = `
+                    <span class="w-2.5 h-2.5 rounded-full ${cfg.visible ? '' : 'opacity-35'}" style="background-color: ${cfg.color}"></span>
+                    <span>${cfg.shortName}</span>
+                    <span class="text-[10px] font-mono text-slate-400">(${cfg.etfTicker})</span>
+                `;
+
+                btn.addEventListener('click', () => {
+                    const activeCount = INDICES_CONFIG.filter(i => i.visible).length + (state.showPortfolioCurve ? 1 : 0);
+                    if (cfg.visible && activeCount <= 1) return;
+                    cfg.visible = !cfg.visible;
+                    renderIndexPills();
+                    renderKPIsAndRiskTable();
+                    renderChart();
+                });
+
+                container.appendChild(btn);
+            });
+
+            const portBtn = document.createElement('button');
+            portBtn.type = 'button';
+            portBtn.className = `inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold border transition select-none ${
+                state.showPortfolioCurve
+                    ? 'bg-amber-500/15 border-amber-400/60 text-amber-800 dark:text-amber-200 shadow-sm'
+                    : 'bg-transparent border-slate-200 dark:border-slate-800/80 text-slate-400 dark:text-slate-500 hover:border-slate-300 dark:hover:border-slate-700'
+            }`;
+            portBtn.innerHTML = `
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-300 ring-2 ring-amber-500/50 ${state.showPortfolioCurve ? '' : 'opacity-35'}"></span>
+                <span>Portefeuille Synthétique</span>
+            `;
+            portBtn.addEventListener('click', () => {
+                const activeCount = INDICES_CONFIG.filter(i => i.visible).length + (state.showPortfolioCurve ? 1 : 0);
+                if (state.showPortfolioCurve && activeCount <= 1) return;
+                state.showPortfolioCurve = !state.showPortfolioCurve;
+                renderIndexPills();
+                renderKPIsAndRiskTable();
+                renderChart();
+            });
+            container.appendChild(portBtn);
+        }
+
+        function renderChart() {
+            const sliceData = state.history.slice(state.startIndex);
+            const labels = sliceData.map(d => d.label);
+            const isDark = document.documentElement.classList.contains('dark');
+
+            const datasets = INDICES_CONFIG.filter(cfg => cfg.visible).map(cfg => {
+                const rawVals = getSeriesInSelectedCurrency(cfg, sliceData);
+                const values = transformSeriesByMode(rawVals, state.mode);
+                return {
+                    label: `${cfg.shortName} (${cfg.etfTicker})`,
+                    data: values,
+                    borderColor: cfg.color,
+                    backgroundColor: cfg.color + '20',
+                    borderWidth: 2,
+                    pointRadius: sliceData.length <= 14 ? 3.5 : 0,
+                    pointHoverRadius: 5,
+                    pointHoverBackgroundColor: cfg.color,
+                    pointHoverBorderColor: isDark ? '#0f172a' : '#ffffff',
+                    pointHoverBorderWidth: 2,
+                    tension: 0.16,
+                    fill: state.mode === 'drawdown' ? 'origin' : false
+                };
+            });
+
+            if (state.showPortfolioCurve) {
+                const synthRaw = computeSyntheticPortfolioRawSeries(sliceData);
+                const synthValues = transformSeriesByMode(synthRaw, state.mode);
+                const synthColor = isDark ? '#fde68a' : '#d97706';
+                datasets.push({
+                    label: 'Portefeuille Synthétique (Cible)',
+                    data: synthValues,
+                    borderColor: synthColor,
+                    backgroundColor: 'rgba(251, 191, 36, 0.12)',
+                    borderWidth: 2.8,
+                    borderDash: [6, 4],
+                    pointRadius: sliceData.length <= 14 ? 4 : 0,
+                    pointHoverRadius: 6,
+                    pointHoverBackgroundColor: synthColor,
+                    pointHoverBorderColor: isDark ? '#0f172a' : '#ffffff',
+                    pointHoverBorderWidth: 2,
+                    tension: 0.16,
+                    fill: false
+                });
+            }
+
+            const allowLog = state.mode === 'base100' && state.useLogScale;
+            const gridColor = isDark ? 'rgba(51, 65, 85, 0.4)' : 'rgba(226, 232, 240, 0.85)';
+            const tickColor = isDark ? '#94a3b8' : '#64748b';
+
+            const ctx = document.getElementById('mainChart').getContext('2d');
+            if (state.chart) state.chart.destroy();
+
+            state.chart = new Chart(ctx, {
+                type: 'line',
+                data: { labels, datasets },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: isDark ? 'rgba(9, 13, 22, 0.96)' : 'rgba(255, 255, 255, 0.97)',
+                            titleColor: isDark ? '#f8fafc' : '#0f172a',
+                            bodyColor: isDark ? '#cbd5e1' : '#334155',
+                            borderColor: isDark ? '#334155' : '#cbd5e1',
+                            borderWidth: 1,
+                            padding: 11,
+                            cornerRadius: 12,
+                            titleFont: { family: 'Inter', size: 12, weight: '700' },
+                            bodyFont: { family: 'JetBrains Mono', size: 11 },
+                            itemSort: (a, b) => b.parsed.y - a.parsed.y,
+                            callbacks: {
+                                label: (ctx) => {
+                                    const val = ctx.parsed.y;
+                                    const name = ctx.dataset.label.padEnd(24, ' ');
+                                    if (state.mode === 'base100') {
+                                        return ` ${name}: ${formatNumber(val, 1)} (${formatSignedPercent(val - 100, 1)})`;
+                                    } else if (state.mode === 'percent') {
+                                        return ` ${name}: ${formatSignedPercent(val, 2)}`;
+                                    } else {
+                                        return ` ${name}: ${formatSignedPercent(val, 2)} depuis pic`;
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: gridColor, drawBorder: false },
+                            ticks: {
+                                color: tickColor,
+                                maxRotation: 0,
+                                autoSkip: true,
+                                maxTicksLimit: window.innerWidth < 640 ? 6 : 12,
+                                font: { family: 'Inter', size: 11 }
+                            }
+                        },
+                        y: {
+                            type: allowLog ? 'logarithmic' : 'linear',
+                            position: 'right',
+                            grid: { color: gridColor, drawBorder: false },
+                            ticks: {
+                                color: tickColor,
+                                font: { family: 'JetBrains Mono', size: 11 },
+                                callback: (v) => {
+                                    if (state.mode === 'percent' || state.mode === 'drawdown') {
+                                        return (v > 0 ? '+' : '') + formatNumber(v, 0) + ' %';
+                                    }
+                                    return formatNumber(v, 0);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateAll() {
+            const slider = document.getElementById('startDateSlider');
+            slider.max = Math.max(1, state.history.length - 2);
+            if (state.startIndex > slider.max) state.startIndex = 0;
+            slider.value = state.startIndex;
+
+            const currentRow = state.history[state.startIndex];
+            document.getElementById('sliderDateDisplay').textContent = currentRow.label;
+            document.getElementById('exactDateInput').value = currentRow.date;
+
+            const logLabel = document.getElementById('logScaleLabel');
+            if (state.mode === 'base100') {
+                logLabel.classList.remove('opacity-40', 'pointer-events-none');
+            } else {
+                logLabel.classList.add('opacity-40', 'pointer-events-none');
+            }
+
+            renderKPIsAndRiskTable();
+            renderChart();
+            renderPeaSection();
+            renderStressTest();
+        }
+
+        // =========================================================================
+        // 9. EXPORTATION DU FICHIER HTML AUTONOME & ÉVÉNEMENTS UI
+        // =========================================================================
+        function downloadStandaloneHtml() {
+            const docClone = document.documentElement.cloneNode(true);
+            const canvasEl = docClone.querySelector('#mainChart');
+            if (canvasEl) {
+                canvasEl.removeAttribute('style');
+                canvasEl.removeAttribute('width');
+                canvasEl.removeAttribute('height');
+            }
+            const fullHtml = '<!DOCTYPE html>\n' + docClone.outerHTML;
+            const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'index.html';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(url), 2000);
+        }
+
+        function initEvents() {
+            renderIndexPills();
+
+            document.getElementById('googleSheetUrlInput').value = state.googleSheetCsvUrl;
+            document.getElementById('investAmountInput').value = state.investAmount;
+            document.getElementById('dipBuyingToggle').checked = state.dipBuying;
+            document.getElementById('dipIntensitySelect').value = String(state.dipIntensity);
+            document.getElementById('riskFreeRateInput').value = state.riskFreeRate;
+            if (state.dipBuying) {
+                document.getElementById('dipIntensityWrapper').classList.remove('opacity-40', 'pointer-events-none');
+            }
+
+            // Bascule de devise (Origine vs Tout en Euros)
+            document.querySelectorAll('.curr-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.currencyMode = btn.dataset.currMode;
+                    document.querySelectorAll('.curr-btn').forEach(b => {
+                        b.className = 'curr-btn px-2.5 py-1.5 text-xs font-medium rounded-lg transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+                    });
+                    btn.className = 'curr-btn px-2.5 py-1.5 text-xs font-semibold rounded-lg transition bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm';
+                    updateAll();
+                });
+            });
+
+            // Panneau Google Sheets CSV
+            document.getElementById('toggleSheetPanelBtn').addEventListener('click', () => {
+                document.getElementById('googleSheetPanel').classList.toggle('hidden');
+            });
+
+            document.getElementById('saveSheetUrlBtn').addEventListener('click', () => {
+                const urlVal = document.getElementById('googleSheetUrlInput').value.trim();
+                state.googleSheetCsvUrl = urlVal || DEFAULT_GOOGLE_SHEET_CSV;
+                document.getElementById('googleSheetUrlInput').value = state.googleSheetCsvUrl;
+                saveUserPrefs();
+                syncMarketData(true);
+            });
+
+            document.getElementById('resetDefaultSheetBtn').addEventListener('click', () => {
+                state.googleSheetCsvUrl = DEFAULT_GOOGLE_SHEET_CSV;
+                document.getElementById('googleSheetUrlInput').value = DEFAULT_GOOGLE_SHEET_CSV;
+                saveUserPrefs();
+                syncMarketData(true);
+            });
+
+            document.getElementById('copySheetFormulasBtn').addEventListener('click', () => {
+                const tsv = [
+                    'Ticker\tPrix',
+                    'DCAM\t=GOOGLEFINANCE("EPA:DCAM"; "price")',
+                    'PSP5\t=GOOGLEFINANCE("EPA:PSP5"; "price")',
+                    'PUST\t=GOOGLEFINANCE("EPA:PUST"; "price")',
+                    'ETZ\t=GOOGLEFINANCE("EPA:ETZ"; "price")',
+                    'PAEEM\t=GOOGLEFINANCE("EPA:PAEEM"; "price")',
+                    'EURUSD\t=GOOGLEFINANCE("CURRENCY:EURUSD")',
+                    'SP500\t=GOOGLEFINANCE("INDEXSP:.INX")',
+                    'NASDAQ\t=GOOGLEFINANCE("INDEXNASDAQ:.IXIC")',
+                    'STOXX600\t=GOOGLEFINANCE("INDEXSTOXX:SXXP")'
+                ].join('\n');
+
+                const ta = document.createElement('textarea');
+                ta.value = tsv;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast('Formules copiées ! Collez-les dans la cellule A1 de votre feuille Google Sheets.', true);
+            });
+
+            // Modes d'affichage du graphique
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.mode = btn.dataset.mode;
+                    document.querySelectorAll('.mode-btn').forEach(b => {
+                        b.className = 'mode-btn px-3 py-1.5 text-xs font-medium rounded-lg transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+                    });
+                    btn.className = 'mode-btn px-3 py-1.5 text-xs font-semibold rounded-lg transition bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm';
+                    updateAll();
+                });
+            });
+
+            // Raccourcis de période
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const targetPrefix = btn.dataset.preset;
+                    const foundIdx = state.history.findIndex(d => d.ym === targetPrefix);
+                    if (foundIdx !== -1) {
+                        state.startIndex = Math.min(foundIdx, state.history.length - 2);
+                        document.querySelectorAll('.preset-btn').forEach(b => {
+                            b.className = 'preset-btn px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700 transition';
+                        });
+                        btn.className = 'preset-btn px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-sky-500/40 bg-sky-500/15 text-sky-700 dark:text-sky-300 transition';
+                        updateAll();
+                    }
+                });
+            });
+
+            // Curseur mensuel pas à pas + boutons -1/+1 mois + saisie date directe
+            document.getElementById('startDateSlider').addEventListener('input', (e) => {
+                state.startIndex = parseInt(e.target.value, 10);
+                updateAll();
+            });
+
+            document.getElementById('prevMonthBtn').addEventListener('click', () => {
+                if (state.startIndex > 0) {
+                    state.startIndex -= 1;
+                    updateAll();
+                }
+            });
+
+            document.getElementById('nextMonthBtn').addEventListener('click', () => {
+                if (state.startIndex < state.history.length - 2) {
+                    state.startIndex += 1;
+                    updateAll();
+                }
+            });
+
+            document.getElementById('exactDateInput').addEventListener('change', (e) => {
+                const chosen = e.target.value;
+                if (!chosen) return;
+                const ym = chosen.slice(0, 7);
+                const foundIdx = state.history.findIndex(d => d.ym === ym);
+                if (foundIdx !== -1) {
+                    state.startIndex = Math.min(foundIdx, state.history.length - 2);
+                    updateAll();
+                }
+            });
+
+            document.getElementById('logScaleToggle').addEventListener('change', (e) => {
+                state.useLogScale = e.target.checked;
+                renderChart();
+            });
+
+            document.getElementById('riskFreeRateInput').addEventListener('input', (e) => {
+                state.riskFreeRate = Math.max(0, parseFloat(e.target.value) || 0);
+                saveUserPrefs();
+                renderKPIsAndRiskTable();
+            });
+
+            // Verrouillage / déverrouillage manuel des cours actuels
+            document.getElementById('unlockPricesToggle').addEventListener('change', (e) => {
+                state.unlockPrices = e.target.checked;
+                renderPeaSection();
+            });
+
+            // Modèles de répartition
+            document.querySelectorAll('.alloc-preset-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const preset = btn.dataset.allocPreset;
+                    if (preset === 'customDefault') {
+                        state.allocations = { msciWorld: 60, sp500: 15, nasdaq: 10, stoxx600: 10, msciEm: 5 };
+                        state.activeModelName = 'Ma Répartition (60/15/10/10/5)';
+                    } else if (preset === 'worldCore') {
+                        state.allocations = { msciWorld: 70, sp500: 0, nasdaq: 0, stoxx600: 15, msciEm: 15 };
+                        state.activeModelName = 'World Core (70/15/15)';
+                    } else if (preset === 'equipondere') {
+                        state.allocations = { msciWorld: 20, sp500: 20, nasdaq: 20, stoxx600: 20, msciEm: 20 };
+                        state.activeModelName = 'Équipondéré (20 % × 5)';
+                    } else if (preset === 'techBoost') {
+                        state.allocations = { msciWorld: 35, sp500: 30, nasdaq: 20, stoxx600: 10, msciEm: 5 };
+                        state.activeModelName = 'Dynamique US/Tech';
+                    }
+                    saveUserPrefs();
+                    updateAll();
+                });
+            });
+
+            document.getElementById('normalizeWeightsBtn').addEventListener('click', () => {
+                const { weights } = getNormalizedTargetWeights();
+                let runningInt = 0;
+                INDICES_CONFIG.forEach((cfg, idx) => {
+                    if (idx === INDICES_CONFIG.length - 1) {
+                        state.allocations[cfg.id] = Math.max(0, 100 - runningInt);
+                    } else {
+                        const val = Math.round(weights[cfg.id] * 100);
+                        state.allocations[cfg.id] = val;
+                        runningInt += val;
+                    }
+                });
+                saveUserPrefs();
+                updateAll();
+            });
+
+            // Onglets DCA vs Rééquilibrage
+            document.querySelectorAll('.pea-tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.peaTab = btn.dataset.peaTab;
+                    document.querySelectorAll('.pea-tab-btn').forEach(b => {
+                        b.className = 'pea-tab-btn px-4 py-2 text-xs font-medium rounded-xl transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+                    });
+                    btn.className = 'pea-tab-btn px-4 py-2 text-xs font-semibold rounded-xl transition bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm';
+
+                    if (state.peaTab === 'dca') {
+                        document.getElementById('peaTabDca').classList.remove('hidden');
+                        document.getElementById('peaTabRebalance').classList.add('hidden');
+                    } else {
+                        document.getElementById('peaTabDca').classList.add('hidden');
+                        document.getElementById('peaTabRebalance').classList.remove('hidden');
+                    }
+                });
+            });
+
+            document.getElementById('investAmountInput').addEventListener('input', (e) => {
+                state.investAmount = Math.max(0, parseFloat(e.target.value) || 0);
+                saveUserPrefs();
+                renderDcaAndRebalanceResults();
+            });
+
+            document.getElementById('dipBuyingToggle').addEventListener('change', (e) => {
+                state.dipBuying = e.target.checked;
+                const wrapper = document.getElementById('dipIntensityWrapper');
+                if (state.dipBuying) {
+                    wrapper.classList.remove('opacity-40', 'pointer-events-none');
+                } else {
+                    wrapper.classList.add('opacity-40', 'pointer-events-none');
+                }
+                saveUserPrefs();
+                renderDcaAndRebalanceResults();
+            });
+
+            document.getElementById('dipIntensitySelect').addEventListener('change', (e) => {
+                state.dipIntensity = parseFloat(e.target.value) || 3;
+                saveUserPrefs();
+                renderDcaAndRebalanceResults();
+            });
+
+            // Appliquer l'ordre DCA au portefeuille (MàJ Parts + nouveau PRU pondéré)
+            document.getElementById('applyDcaOrderBtn').addEventListener('click', () => {
+                if (!state.lastDcaResult || state.lastDcaResult.totalSpent <= 0) {
+                    showToast('Aucune part entière à appliquer pour ce montant.', false);
+                    return;
+                }
+                let addedCount = 0;
+                INDICES_CONFIG.forEach(cfg => {
+                    const bought = state.lastDcaResult.results[cfg.id];
+                    if (bought && bought.shares > 0) {
+                        const oldShares = Math.max(0, Number(state.heldShares[cfg.id]) || 0);
+                        const oldPru = Math.max(0, Number(state.pruPrices[cfg.id]) || 0);
+                        const newTotalShares = oldShares + bought.shares;
+                        const newWeightedPru = ((oldShares * oldPru) + (bought.shares * bought.price)) / newTotalShares;
+
+                        state.heldShares[cfg.id] = newTotalShares;
+                        state.pruPrices[cfg.id] = Number(newWeightedPru.toFixed(2));
+                        addedCount += bought.shares;
+                    }
+                });
+
+                saveUserPrefs();
+                updateAll();
+                showToast(`Portefeuille mis à jour : +${addedCount} part(s) ajoutée(s) et PRU recalculés !`, true);
+            });
+
+            // Mode de rééquilibrage
+            document.querySelectorAll('.reb-mode-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.rebMode = btn.dataset.rebMode;
+                    document.querySelectorAll('.reb-mode-btn').forEach(b => {
+                        b.className = 'reb-mode-btn px-3 py-1.5 text-xs font-medium rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+                    });
+                    btn.className = 'reb-mode-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm transition';
+                    renderDcaAndRebalanceResults();
+                });
+            });
+
+            // Sélecteur de crise du Stress-Test
+            document.querySelectorAll('.crisis-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.selectedCrisis = btn.dataset.crisis;
+                    document.querySelectorAll('.crisis-btn').forEach(b => {
+                        b.className = 'crisis-btn px-3 py-1.5 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 hover:border-rose-500/50 transition';
+                    });
+                    btn.className = 'crisis-btn px-3 py-1.5 text-xs font-semibold rounded-xl border border-rose-500/40 bg-rose-500/15 text-rose-700 dark:text-rose-300 transition';
+                    renderStressTest();
+                });
+            });
+
+            document.getElementById('refreshBtn').addEventListener('click', () => syncMarketData(true));
+            document.getElementById('downloadHtmlBtn').addEventListener('click', downloadStandaloneHtml);
+            document.getElementById('themeToggleBtn').addEventListener('click', () => {
+                document.documentElement.classList.toggle('dark');
+                renderChart();
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadUserPrefs();
+            initEvents();
+            updateAll();
+            syncMarketData(false);
+        });
+    </script>
+</body>
+</html>
